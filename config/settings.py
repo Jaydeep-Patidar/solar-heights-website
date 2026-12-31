@@ -136,7 +136,11 @@ MEDIA_ROOT = BASE_DIR / "media"
 _cloud_name = os.environ.get("CLOUDINARY_CLOUD_NAME", "").strip()
 _cloud_key = os.environ.get("CLOUDINARY_API_KEY", "").strip()
 _cloud_secret = os.environ.get("CLOUDINARY_API_SECRET", "").strip()
-_cloud_url = os.environ.get("CLOUDINARY_URL", "").strip()
+_cloud_url = os.environ.get("CLOUDINARY_URL", "").strip().strip('"').strip("'")
+if _cloud_url.upper().startswith("CLOUDINARY_URL="):
+    _cloud_url = _cloud_url.split("=", 1)[1].strip().strip('"').strip("'")
+if _cloud_url:
+    os.environ["CLOUDINARY_URL"] = _cloud_url
 if _cloud_url and not (_cloud_name and _cloud_key and _cloud_secret):
     from urllib.parse import urlparse
 
