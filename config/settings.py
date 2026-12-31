@@ -133,7 +133,6 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-USE_CLOUDINARY = env_bool("USE_CLOUDINARY", False)
 _cloud_name = os.environ.get("CLOUDINARY_CLOUD_NAME", "").strip()
 _cloud_key = os.environ.get("CLOUDINARY_API_KEY", "").strip()
 _cloud_secret = os.environ.get("CLOUDINARY_API_SECRET", "").strip()
@@ -147,7 +146,13 @@ if _cloud_url and not (_cloud_name and _cloud_key and _cloud_secret):
         _cloud_key = _cloud_key or (_parsed_c.username or "")
         _cloud_secret = _cloud_secret or (_parsed_c.password or "")
 
-if USE_CLOUDINARY and _cloud_name and _cloud_key and _cloud_secret:
+_has_cloudinary_creds = bool(_cloud_name and _cloud_key and _cloud_secret)
+if os.environ.get("USE_CLOUDINARY") is None:
+    USE_CLOUDINARY = _has_cloudinary_creds
+else:
+    USE_CLOUDINARY = env_bool("USE_CLOUDINARY", False)
+
+if USE_CLOUDINARY and _has_cloudinary_creds:
     INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
     CLOUDINARY_STORAGE = {
         "CLOUD_NAME": _cloud_name,
