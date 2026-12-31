@@ -1,0 +1,30 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Quotation Template Settings{% endblock %}
+{% block page_heading %}Quotation Template &amp; PDF Settings{% endblock %}
+{% block content %}
+<div class="dash-card">
+  <div class="dash-card-header"><h6 class="mb-0 fw-bold">Default Quotation Terms &amp; Branding</h6></div>
+  <div class="p-4">
+    <p class="small text-muted">Changes apply to <strong>new quotations only</strong>. Historical quotations preserve their original business/terms snapshot.</p>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="row g-3">
+        {% for field in form %}
+        <div class="{% if field.name in 'default_scope_of_work,default_payment_terms,default_warranty_terms,default_terms_and_conditions' %}col-12{% else %}col-md-6{% endif %}">
+          {% if field.field.widget.input_type == "checkbox" %}
+            <div class="form-check form-switch mt-2">{{ field }} <label class="form-check-label fw-semibold">{{ field.label }}</label></div>
+          {% else %}
+            <label class="form-label fw-semibold">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>{{ field }}
+          {% endif %}
+          {% if field.name == "signature_image" and tpl.signature_image %}
+            <div class="mt-2"><img src="{{ tpl.signature_image.url }}" class="img-preview-thumb" alt="Signature preview"></div>
+          {% endif %}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary mt-4 px-4">Save Template Settings</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

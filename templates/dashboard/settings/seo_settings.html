@@ -1,0 +1,23 @@
+{% extends "dashboard/base.html" %}
+{% block title %}SEO Settings{% endblock %}
+{% block page_heading %}Website SEO Settings{% endblock %}
+{% block content %}
+<div class="dash-card">
+  <div class="dash-card-header"><h6 class="mb-0 fw-bold">Meta Tags, Sitemap &amp; Robots.txt</h6></div>
+  <div class="p-4">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="row g-3">
+        {% for field in form %}
+        <div class="{% if field.name in 'default_meta_description,robots_txt_extra' %}col-12{% else %}col-md-6{% endif %}">
+          <label class="form-label fw-semibold">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary mt-4 px-4">Save SEO Settings</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

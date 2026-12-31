@@ -1,0 +1,229 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_heading %}{{ title }}{% endblock %}
+{% block content %}
+{% if was_issued %}
+<div class="alert alert-warning small">
+  <strong>Revision Notice:</strong> This quotation was already issued. Saving changes will increment its revision number and record an entry in Quotation Activity History.
+</div>
+{% endif %}
+
+<form method="post" id="quotation-form" novalidate>
+  {% csrf_token %}
+  {{ form.lead }}
+  {% if form.errors or formset.non_form_errors or formset.errors %}
+  <div class="alert alert-danger small">
+    <strong>Could not save quotation. Please fix the errors below:</strong>
+    <ul class="mb-0 mt-1">
+      {% for field, errs in form.errors.items %}
+        <li><strong>{{ field|title }}:</strong> {{ errs.0 }}</li>
+      {% endfor %}
+      {% for err in formset.non_form_errors %}
+        <li>{{ err }}</li>
+      {% endfor %}
+      {% for i_errs in formset.errors %}
+        {% for field, errs in i_errs.items %}
+          <li><strong>Line Item #{{ forloop.parentloop.counter }} ({{ field|title }}):</strong> {{ errs.0 }}</li>
+        {% endfor %}
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <div class="dash-card mb-4">
+    <div class="dash-card-header">
+      <h6 class="mb-0 fw-bold">Customer &amp; Quotation Details</h6>
+      {% if lead %}<span class="badge bg-info text-dark">Prefilled from Lead: {{ lead.customer_name }}</span>{% endif %}
+    </div>
+    <div class="p-4">
+      <div class="row g-3">
+        <div class="col-md-4"><label class="form-label small fw-semibold">Customer Name <span class="text-danger">*</span></label>{{ form.customer_name }}{% if form.customer_name.errors %}<div class="text-danger small">{{ form.customer_name.errors.0 }}</div>{% endif %}</div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Phone Number <span class="text-danger">*</span></label>{{ form.phone }}{% if form.phone.errors %}<div class="text-danger small">{{ form.phone.errors.0 }}</div>{% endif %}</div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Email</label>{{ form.email }}</div>
+        <div class="col-md-3"><label class="form-label small fw-semibold">City</label>{{ form.city }}</div>
+        <div class="col-md-3"><label class="form-label small fw-semibold">Customer Category</label>{{ form.customer_category }}</div>
+        <div class="col-md-3"><label class="form-label small fw-semibold">Quotation Date <span class="text-danger">*</span></label>{{ form.quotation_date }}</div>
+        <div class="col-md-3"><label class="form-label small fw-semibold">Valid Until <span class="text-danger">*</span></label>{{ form.validity_date }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Address</label>{{ form.address }}</div>
+        <div class="col-md-3"><label class="form-label small fw-semibold">Tax Pricing Mode</label>{{ form.tax_mode }}</div>
+        <div class="col-md-3"><label class="form-label small fw-semibold">Monthly Bill (₹)</label>{{ form.monthly_electricity_bill }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dynamic Line Items -->
+  <div class="dash-card mb-4">
+    <div class="dash-card-header">
+      <h6 class="mb-0 fw-bold">Quotation Line Items (Products, Services &amp; Custom Items)</h6>
+      <button type="button" class="btn btn-sm btn-success" id="add-item-row"><i class="bi bi-plus-circle me-1"></i>Add Line Item</button>
+    </div>
+    <div class="table-responsive">
+      {{ formset.management_form }}
+      <table class="table table-sm table-bordered mb-0 small" style="min-width:1100px;">
+        <thead class="table-light">
+          <tr>
+            <th style="width:150px;">Catalog Pick</th>
+            <th style="width:180px;">Item / Service Name <span class="text-danger">*</span></th>
+            <th style="width:120px;">Brand / Model</th>
+            <th style="width:80px;">Qty</th>
+            <th style="width:70px;">Unit</th>
+            <th style="width:110px;">Unit Price (₹)</th>
+            <th style="width:125px;">Discount</th>
+            <th style="width:75px;">GST %</th>
+            <th style="width:115px;" class="text-end">Line Total</th>
+            <th style="width:55px;" class="text-center">Del</th>
+          </tr>
+        </thead>
+        <tbody id="quotation-items-body">
+          {% for item_form in formset %}
+          <tr class="item-row">
+            <td>
+              {{ item_form.id }}
+              {{ item_form.display_order }}
+              <div class="mb-1">{{ item_form.product }}</div>
+              <div>{{ item_form.service }}</div>
+            </td>
+            <td>
+              {{ item_form.item_name }}
+              <div class="mt-1">{{ item_form.description }}</div>
+              {% if item_form.item_name.errors %}<div class="text-danger">{{ item_form.item_name.errors.0 }}</div>{% endif %}
+            </td>
+            <td>
+              {{ item_form.brand }}
+              <div class="mt-1">{{ item_form.model_number }}</div>
+              <div class="mt-1">{{ item_form.category }}</div>
+            </td>
+            <td>{{ item_form.quantity }}</td>
+            <td>{{ item_form.unit }}</td>
+            <td>{{ item_form.unit_price }}</td>
+            <td>
+              {{ item_form.discount_type }}
+              <div class="mt-1">{{ item_form.discount_value }}</div>
+            </td>
+            <td>{{ item_form.gst_rate }}</td>
+            <td class="text-end fw-bold line-total-preview">₹0.00</td>
+            <td class="text-center">{% if item_form.DELETE %}{{ item_form.DELETE }}{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Technical Details & Financial Summary -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <div class="dash-card h-100">
+        <div class="dash-card-header"><h6 class="mb-0 fw-bold">Technical &amp; Scope Details</h6></div>
+        <div class="p-4">
+          <div class="row g-3">
+            <div class="col-md-4"><label class="form-label small fw-semibold">System Capacity (kW)</label>{{ form.system_capacity_kw }}</div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">System Type</label>{{ form.system_type }}</div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">Est. Monthly Gen. (kWh)</label>{{ form.estimated_monthly_generation }}</div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">Panel Wattage (W)</label>{{ form.panel_wattage }}</div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">Number of Panels</label>{{ form.number_of_panels }}</div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">Inverter Capacity</label>{{ form.inverter_capacity }}</div>
+            <div class="col-12"><label class="form-label small fw-semibold">Installation Scope</label>{{ form.installation_scope }}</div>
+            <div class="col-12"><label class="form-label small fw-semibold">Warranty Details</label>{{ form.warranty_details }}</div>
+            <div class="col-12"><label class="form-label small fw-semibold">Technical Notes</label>{{ form.technical_notes }}</div>
+            <div class="col-12"><label class="form-label small fw-semibold">Customer Notes</label>{{ form.customer_notes }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="dash-card h-100">
+        <div class="dash-card-header"><h6 class="mb-0 fw-bold">Financial Summary &amp; Charges</h6></div>
+        <div class="p-4">
+          <div class="row g-2 mb-3">
+            <div class="col-6"><label class="form-label small fw-semibold">Additional Discount (₹)</label>{{ form.additional_discount }}</div>
+            <div class="col-6"><label class="form-label small fw-semibold">Additional Charges (₹)</label>{{ form.additional_charges }}</div>
+            <div class="col-6"><label class="form-label small fw-semibold">Transportation (₹)</label>{{ form.transportation_charges }}</div>
+            <div class="col-6"><label class="form-label small fw-semibold">Advance Payment (₹)</label>{{ form.advance_payment }}</div>
+          </div>
+
+          <div class="bg-light rounded p-3 small mb-3">
+            <div class="d-flex justify-content-between mb-1"><span>Subtotal (Gross):</span><strong id="sum-subtotal">₹0.00</strong></div>
+            <div class="d-flex justify-content-between mb-1"><span>Item Discounts:</span><strong id="sum-item-discount">₹0.00</strong></div>
+            <div class="d-flex justify-content-between mb-1"><span>Additional Discount:</span><strong id="sum-add-discount">₹0.00</strong></div>
+            <div class="d-flex justify-content-between mb-1"><span>Taxable Amount:</span><strong id="sum-taxable">₹0.00</strong></div>
+            <div class="d-flex justify-content-between mb-2"><span>Total GST:</span><strong id="sum-gst">₹0.00</strong></div>
+            <hr class="my-2">
+            <div class="d-flex justify-content-between fs-6 text-primary"><span><strong>Grand Total:</strong></span><strong id="sum-grand-total">₹0.00</strong></div>
+            <div class="d-flex justify-content-between mt-1"><span>Remaining Balance:</span><strong id="sum-balance">₹0.00</strong></div>
+            <div class="text-muted mt-2" style="font-size:0.73rem;">*Live preview only. Server recalculates authoritative Decimal totals on save.</div>
+          </div>
+
+          <div class="border border-primary rounded p-3 small" style="background:#f0f7ff;">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <div class="fw-bold text-primary">PM Surya Ghar Subsidy Info (Optional)</div>
+              <span class="badge {% if subsidy_cfg.is_scheme_verified %}bg-primary{% else %}bg-secondary{% endif %}">
+                {% if subsidy_cfg.is_scheme_verified %}{{ subsidy_cfg.get_scheme_status_display }}{% else %}Unverified{% endif %}
+              </span>
+            </div>
+            {% if subsidy_cfg.show_in_quotations %}
+              <div class="form-check form-switch mb-2">
+                {{ form.include_pm_surya_ghar }}
+                <label class="form-check-label fw-semibold" for="{{ form.include_pm_surya_ghar.id_for_label }}">
+                  Include PM Surya Ghar Subsidy Information Section
+                </label>
+              </div>
+              <div class="text-muted mb-2" style="font-size:0.74rem;">
+                Slabs: {{ subsidy_cfg.get_slab_summary }}<br>
+                Calculated server-side from capacity &amp; category (no CFA for commercial/industrial).
+                <strong>NEVER deducted</strong> from Grand Total, Advance, or Balance.
+              </div>
+              <div>{{ form.subsidy_estimate_note }}</div>
+            {% else %}
+              <div class="text-muted">PM Surya Ghar subsidy display in quotations is currently disabled in Admin Settings.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary btn-lg px-4">Save Quotation</button>
+    <a href="{% url 'dashboard:quotation_list' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+  </div>
+</form>
+
+<template id="empty-item-template">
+  <tr class="item-row">
+    <td>
+      {{ formset.empty_form.id }}
+      {{ formset.empty_form.display_order }}
+      <div class="mb-1">{{ formset.empty_form.product }}</div>
+      <div>{{ formset.empty_form.service }}</div>
+    </td>
+    <td>
+      {{ formset.empty_form.item_name }}
+      <div class="mt-1">{{ formset.empty_form.description }}</div>
+    </td>
+    <td>
+      {{ formset.empty_form.brand }}
+      <div class="mt-1">{{ formset.empty_form.model_number }}</div>
+      <div class="mt-1">{{ formset.empty_form.category }}</div>
+    </td>
+    <td>{{ formset.empty_form.quantity }}</td>
+    <td>{{ formset.empty_form.unit }}</td>
+    <td>{{ formset.empty_form.unit_price }}</td>
+    <td>
+      {{ formset.empty_form.discount_type }}
+      <div class="mt-1">{{ formset.empty_form.discount_value }}</div>
+    </td>
+    <td>{{ formset.empty_form.gst_rate }}</td>
+    <td class="text-end fw-bold line-total-preview">₹0.00</td>
+    <td class="text-center">{{ formset.empty_form.DELETE }}</td>
+  </tr>
+</template>
+
+<script id="catalog-data" type="application/json" data-default-gst="{{ default_gst }}">{{ catalog_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/quotation_form.js' %}"></script>
+{% endblock %}

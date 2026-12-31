@@ -1,0 +1,90 @@
+{% if site_whatsapp_url %}
+<div class="modal fade" id="whatsappEnquiryModal" tabindex="-1" aria-labelledby="whatsappEnquiryModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width:440px;">
+    <div class="modal-content border-0 shadow-lg overflow-hidden" style="border-radius:16px;">
+      <div class="modal-header text-white border-0 py-3 px-4" style="background-color:var(--solar-primary, #0b3d5e);">
+        <div>
+          <h5 class="modal-title fw-bold text-white mb-1 d-flex align-items-center gap-2" id="whatsappEnquiryModalLabel">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:32px;height:32px;background:var(--solar-secondary, #f4b400);color:#111827;font-size:1rem;">
+              <i class="bi bi-whatsapp"></i>
+            </span>
+            <span>Quick WhatsApp Enquiry</span>
+          </h5>
+          <p class="small mb-0" style="color:rgba(255,255,255,0.82);">Share your basic details and connect with our solar expert on WhatsApp.</p>
+        </div>
+        <button type="button" class="btn-close btn-close-white align-self-start mt-1" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body p-4">
+        <div id="waFormError" class="alert alert-danger small py-2 px-3 d-none" role="alert"></div>
+
+        <div id="waFormSuccess" class="d-none">
+          <div class="alert alert-success d-flex gap-2 align-items-start py-3 mb-3" role="status">
+            <i class="bi bi-check-circle-fill fs-5 mt-1 flex-shrink-0"></i>
+            <div>
+              <div class="fw-bold mb-1">Enquiry saved!</div>
+              <div class="small mb-2">Lead ID: <span class="badge bg-success font-monospace" id="waSavedLeadCode"></span></div>
+              <div class="small mb-0" id="waSuccessMessage">Opening WhatsApp with your details. Please tap <strong>Send</strong> inside WhatsApp.</div>
+            </div>
+          </div>
+          <div class="d-grid gap-2">
+            <a href="#" id="waOpenNowBtn" target="_blank" rel="noopener" class="btn btn-solar-secondary py-2">
+              <i class="bi bi-whatsapp me-1"></i>Open WhatsApp Now
+            </a>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+
+        <form id="whatsappEnquiryForm" data-endpoint="{% url 'leads:whatsapp_enquiry_api' %}" novalidate>
+          {% csrf_token %}
+          <input type="text" name="website" class="d-none" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <input type="hidden" name="submission_token" id="waSubmissionToken">
+          <input type="hidden" name="source_page_url" id="waSourcePageUrl">
+          <input type="hidden" name="source_page_title" id="waSourcePageTitle">
+          <input type="hidden" name="interested_service" id="waServiceId">
+          <input type="hidden" name="interested_product" id="waProductId">
+          <input type="hidden" name="required_capacity_kw" id="waCapacityKw">
+
+          <div class="mb-3">
+            <label for="waCustomerName" class="form-label small fw-semibold mb-1">Customer Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="waCustomerName" name="customer_name" maxlength="150" placeholder="Enter your full name" autocomplete="name" required>
+            <div class="invalid-feedback" data-error-for="customer_name"></div>
+          </div>
+
+          <div class="mb-3">
+            <label for="waPhone" class="form-label small fw-semibold mb-1">Mobile Number <span class="text-danger">*</span></label>
+            <input type="tel" class="form-control" id="waPhone" name="phone" maxlength="20" placeholder="10-digit Indian mobile number" inputmode="tel" autocomplete="tel" required>
+            <div class="invalid-feedback" data-error-for="phone"></div>
+          </div>
+
+          <div class="mb-4">
+            <label for="waRequirement" class="form-label small fw-semibold mb-1">Requirement (Optional)</label>
+            <select class="form-select" id="waRequirement" name="requirement">
+              <option value="">Select Requirement</option>
+              <option value="Residential Solar">Residential Solar</option>
+              <option value="Commercial Solar">Commercial Solar</option>
+              <option value="Industrial Solar">Industrial Solar</option>
+              <option value="Solar Panel">Solar Panel</option>
+              <option value="Solar Installation">Solar Installation</option>
+              <option value="Solar Maintenance">Solar Maintenance</option>
+              <option value="Solar Calculator Enquiry">Solar Calculator Enquiry</option>
+              <option value="Other">Other</option>
+            </select>
+            <div class="invalid-feedback" data-error-for="requirement"></div>
+          </div>
+
+          <div class="d-grid gap-2">
+            <button type="submit" id="waSubmitBtn" class="btn btn-solar-secondary py-2">
+              <span class="wa-btn-label"><i class="bi bi-whatsapp me-1"></i>Continue to WhatsApp</span>
+              <span class="wa-btn-spinner d-none"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Saving Enquiry...</span>
+            </button>
+          </div>
+          <div class="text-center text-muted mt-2" style="font-size:0.75rem;">
+            <i class="bi bi-shield-check text-success me-1"></i>Saved securely before opening WhatsApp.
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}

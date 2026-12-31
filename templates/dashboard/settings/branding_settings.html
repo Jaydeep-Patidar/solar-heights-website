@@ -1,0 +1,42 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Branding & Colors{% endblock %}
+{% block page_heading %}Branding &amp; Theme Colors{% endblock %}
+{% block content %}
+<div class="dash-card">
+  <div class="dash-card-header"><h6 class="mb-0 fw-bold">Logo, Images &amp; Palette</h6></div>
+  <div class="p-4">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="row g-4">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Business Logo</label>
+          {{ form.logo }}
+          {% if business.logo %}<div class="mt-2"><img src="{{ business.logo.url }}" class="img-preview-thumb" alt="Current logo"></div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Favicon</label>
+          {{ form.favicon }}
+          {% if business.favicon %}<div class="mt-2"><img src="{{ business.favicon.url }}" class="img-preview-thumb" alt="Current favicon"></div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Hero Banner Image</label>
+          {{ form.hero_image }}
+          {% if business.hero_image %}<div class="mt-2"><img src="{{ business.hero_image.url }}" class="img-preview-thumb" alt="Hero image"></div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">About Us Image</label>
+          {{ form.about_image }}
+          {% if business.about_image %}<div class="mt-2"><img src="{{ business.about_image.url }}" class="img-preview-thumb" alt="About image"></div>{% endif %}
+        </div>
+        <div class="col-12"><hr class="my-1"><h6 class="fw-bold">Website Theme Colors</h6></div>
+        <div class="col-6 col-md-4 col-lg"><label class="form-label small fw-semibold">Primary Color</label>{{ form.primary_color }}</div>
+        <div class="col-6 col-md-4 col-lg"><label class="form-label small fw-semibold">Secondary Color</label>{{ form.secondary_color }}</div>
+        <div class="col-6 col-md-4 col-lg"><label class="form-label small fw-semibold">Accent Color</label>{{ form.accent_color }}</div>
+        <div class="col-6 col-md-4 col-lg"><label class="form-label small fw-semibold">Text Color</label>{{ form.text_color }}</div>
+        <div class="col-6 col-md-4 col-lg"><label class="form-label small fw-semibold">Background</label>{{ form.background_color }}</div>
+      </div>
+      <button type="submit" class="btn btn-primary mt-4 px-4">Save Branding</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

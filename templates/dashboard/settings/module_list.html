@@ -1,0 +1,35 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Website Modules{% endblock %}
+{% block page_heading %}Module Configuration{% endblock %}
+{% block content %}
+<div class="alert alert-info small">
+  Disabling a module hides its navigation links, public pages, and homepage sections automatically while <strong>preserving all existing database records</strong>. Re-enabling restores visibility immediately.
+</div>
+<div class="dash-card">
+  <div class="dash-card-header"><h6 class="mb-0 fw-bold">Platform Modules</h6></div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 small">
+      <thead><tr><th>Module</th><th>Key</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for m in module_items %}
+        <tr>
+          <td class="fw-semibold">{{ m.label }}</td>
+          <td><code>{{ m.key }}</code></td>
+          <td class="text-muted">{{ m.description }}</td>
+          <td>{% if m.is_enabled %}<span class="badge bg-success">Enabled</span>{% else %}<span class="badge bg-secondary">Disabled</span>{% endif %}</td>
+          <td class="text-nowrap">
+            <form method="post" action="{% url 'dashboard:module_toggle' m.pk %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm {% if m.is_enabled %}btn-outline-warning{% else %}btn-outline-success{% endif %}">
+                {% if m.is_enabled %}Disable{% else %}Enable{% endif %}
+              </button>
+            </form>
+            <a href="{% url 'dashboard:module_edit' m.pk %}" class="btn btn-sm btn-outline-secondary">Edit Label</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

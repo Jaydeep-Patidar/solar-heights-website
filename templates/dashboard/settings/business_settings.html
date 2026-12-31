@@ -1,0 +1,48 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Business Settings{% endblock %}
+{% block page_heading %}Business Settings{% endblock %}
+{% block content %}
+<div class="dash-card">
+  <div class="dash-card-header">
+    <h6 class="mb-0 fw-bold">Dynamic Business Configuration</h6>
+    <a href="{% url 'dashboard:branding_settings' %}" class="btn btn-sm btn-outline-primary">Branding &amp; Colors</a>
+  </div>
+  <div class="p-4">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.errors %}
+      <div class="alert alert-danger small">
+        <strong>Could not save changes. Please fix the highlighted fields below:</strong>
+        <ul class="mb-0 mt-1">
+          {% for field, errs in form.errors.items %}
+            <li><strong>{{ field|title }}:</strong> {{ errs.0 }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      <div class="row g-3">
+        {% for field in form %}
+        <div class="{% if field.name in 'address,short_description,about_intro,mission,vision,values,expertise,footer_about_text,privacy_policy,terms_and_conditions,disclaimer,enabled_business_types' %}col-12{% else %}col-md-6{% endif %}">
+          {% if field.field.widget.input_type == "checkbox" %}
+            <div class="form-check form-switch mt-2">
+              {{ field }} <label class="form-check-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            </div>
+          {% else %}
+            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+            {{ field }}
+          {% endif %}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+          {% if field.errors %}<div class="text-danger small">{{ field.errors.0 }}</div>{% endif %}
+          {% if field.name == "google_maps_embed_url" and business.google_maps_embed_url %}
+            <div class="mt-2 rounded overflow-hidden border">
+              <iframe src="{{ business.google_maps_embed_url }}" width="100%" height="180" style="border:0;display:block;" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map Embed Preview"></iframe>
+            </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary mt-4 px-4">Save Business Settings</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

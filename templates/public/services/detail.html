@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load solar_tags %}
+{% block title %}{{ service.meta_title|default:service.title }} | {{ site_settings.business_name }}{% endblock %}
+{% if service.meta_description %}{% block meta_description %}{{ service.meta_description }}{% endblock %}{% endif %}
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="mb-2">
+      <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-white-50">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'cms:service_list' %}" class="text-white-50">Services</a></li>
+        <li class="breadcrumb-item active text-white">{{ service.title }}</li>
+      </ol>
+    </nav>
+    <h1>{{ service.title }}</h1>
+    {% if service.category %}<p>{{ service.category.name }}</p>{% endif %}
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-8">
+        <div class="solar-card p-4 h-auto">
+          {% if service.image %}
+          <div class="row g-4 align-items-center mb-4">
+            <div class="col-md-5">
+              <div class="overflow-hidden rounded-3 border bg-light" style="aspect-ratio:4/3;max-height:240px;width:100%;">
+                <img src="{{ service.image.url }}" alt="{{ service.title }}" class="w-100 h-100" style="object-fit:cover;display:block;">
+              </div>
+            </div>
+            <div class="col-md-7">
+              <h4 class="mb-2">Service Overview</h4>
+              <p class="text-muted mb-0">{{ service.description|default:service.short_description|linebreaksbr }}</p>
+            </div>
+          </div>
+          {% else %}
+          <h4 class="mb-3">Service Overview</h4>
+          <p class="text-muted mb-0">{{ service.description|default:service.short_description|linebreaksbr }}</p>
+          {% endif %}
+          {% if service.key_features %}
+          <hr class="my-4">
+          <h5 class="mb-3">Key Highlights</h5>
+          <div class="row g-2">
+            {% for f in service.key_features|split_lines %}
+            <div class="col-sm-6">
+              <div class="d-flex align-items-start gap-2 small text-muted">
+                <i class="bi bi-check-circle-fill text-solar-accent mt-1 flex-shrink-0"></i>
+                <span>{{ f }}</span>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-4 d-flex flex-column gap-4">
+        <div class="solar-card p-4 h-auto">
+          <h5 class="mb-3">Enquire About This Service</h5>
+          <div class="d-grid gap-2">
+            {% if modules.quote %}
+            <a href="{% url 'leads:quote' %}?interested_service={{ service.pk }}" class="btn btn-solar-secondary py-2">
+              <i class="bi bi-file-earmark-text me-1"></i>Get a Quote
+            </a>
+            {% endif %}
+            {% wa_contextual "Hello, I am interested in "|add:service.title|add:". Please share details." as s_wa %}
+            {% if s_wa %}
+            <a href="{{ s_wa }}" target="_blank" rel="noopener" data-wa-enquiry data-wa-requirement="{% if 'maintenance' in service.title|lower %}Solar Maintenance{% elif 'residential' in service.title|lower %}Residential Solar{% elif 'commercial' in service.title|lower %}Commercial Solar{% elif 'industrial' in service.title|lower %}Industrial Solar{% else %}Solar Installation{% endif %}" data-wa-service-id="{{ service.pk }}" class="btn btn-whatsapp py-2">
+              <i class="bi bi-whatsapp me-1"></i>WhatsApp Enquiry
+            </a>
+            {% endif %}
+            <a href="tel:{{ site_settings.phone_number }}" class="btn btn-outline-primary py-2">
+              <i class="bi bi-telephone me-1"></i>Call {{ site_settings.phone_number }}
+            </a>
+          </div>
+        </div>
+
+        {% if related_services %}
+        <div class="solar-card p-4 h-auto">
+          <h6 class="fw-bold mb-3">Other Services</h6>
+          <ul class="list-unstyled d-grid gap-2 mb-0">
+            {% for rs in related_services %}
+            <li><a href="{% url 'cms:service_detail' rs.slug %}" class="text-solar-primary small fw-semibold"><i class="bi bi-chevron-right me-1"></i>{{ rs.title }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

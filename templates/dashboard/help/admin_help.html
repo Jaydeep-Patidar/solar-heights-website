@@ -1,0 +1,86 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Admin Complete Help Guide{% endblock %}
+{% block page_heading %}Admin Complete User Guide{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h5 class="fw-bold mb-1">Admin &amp; Super Admin Guide (Simple Hinglish)</h5>
+    <p class="small text-muted mb-0">Sirf <strong>Admin</strong> aur <strong>Super Admin</strong> ke liye protected documentation.</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{% url 'dashboard:help_staff' %}" class="btn btn-sm btn-outline-secondary">Staff Guide</a>
+    {% if manual_available %}
+    <a href="{% url 'dashboard:help_manual_pdf' %}" class="btn btn-sm btn-primary">
+      <i class="bi bi-file-earmark-pdf me-1"></i>Download Complete PDF Manual ({{ manual_size_kb }} KB)
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="dash-card p-4 h-100">
+      <h6 class="fw-bold text-primary">Business Settings, Branding &amp; Legal Pages (Super Admin)</h6>
+      <p class="small text-muted mb-2"><code>System Admin → Business Settings</code> se Business Name, Phone, WhatsApp, Email, Address, Google Maps embed URL (plain URL ya full <code>&lt;iframe&gt;</code>), GSTIN (verified checkbox ke saath hi public dikhega), Social Links aur Legal Pages edit karein. Legal pages (Privacy, Terms, Disclaimer) Markdown (<code>#</code>, <code>###</code>, <code>**bold**</code>, <code>- list</code>) automatically styled HTML, <strong>Last Updated</strong> badge aur sticky Table of Contents me render karte hain; <code>[Your Business ...]</code> placeholders live settings se replace hote hain.</p>
+      <a href="{% url 'dashboard:business_settings' %}" class="btn btn-sm btn-outline-primary me-1">Business Settings</a>
+      <a href="{% url 'dashboard:branding_settings' %}" class="btn btn-sm btn-outline-secondary">Branding</a>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="dash-card p-4 h-100">
+      <h6 class="fw-bold text-primary">Business Types &amp; Modules (Super Admin)</h6>
+      <p class="small text-muted mb-2"><code>Modules</code> se kisi bhi section ko Disable karne par uske public URLs, nav links aur homepage sections hide ho jate hain, <strong>par database records delete nahi hote</strong>. Reactivate karte hi sab wapas dikhta hai.</p>
+      <a href="{% url 'dashboard:module_list' %}" class="btn btn-sm btn-outline-primary">Open Modules</a>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="dash-card p-4 h-100">
+      <h6 class="fw-bold text-primary">Quick WhatsApp Enquiry &amp; Lead CRM</h6>
+      <p class="small text-muted mb-2">Sabhi public WhatsApp buttons compact 3-field popup (Name <span class="text-danger">*</span>, Mobile <span class="text-danger">*</span>, optional Requirement) kholte hain. Submit hote hi unique <strong>Lead ID</strong> (<code>SH-YYYY-XXXXX</code>) ke saath <code>Website WhatsApp</code> source me Lead save hota hai (duplicate-safe, async email alert if SMTP enabled). Leads list me <strong>Source Filter</strong>, Lead ID search, Call &amp; Customer WhatsApp actions aur CSV export available hain.</p>
+      <a href="{% url 'dashboard:lead_list' %}?source=website_whatsapp" class="btn btn-sm btn-outline-success">View WhatsApp Leads</a>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="dash-card p-4 h-100">
+      <h6 class="fw-bold text-primary">Quotations, Payment History &amp; Share Link</h6>
+      <p class="small text-muted mb-2">Quotation detail page par <strong>Payment History</strong> table (Date, Method, Reference, Notes, Recorded By, Total Recorded badge) dikhti hai. URL-safe signed share token (no <code>:</code>) + Copy/Open buttons milte hain. Live clickable WhatsApp links ke liye <strong>SEO Settings → Canonical Base URL</strong> set karein ya production HTTPS domain par deploy karein.</p>
+      <a href="{% url 'dashboard:quotation_list' %}" class="btn btn-sm btn-outline-primary me-1">Quotations</a>
+      <a href="{% url 'dashboard:quotation_template_settings' %}" class="btn btn-sm btn-outline-secondary">Quote Template</a>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="dash-card p-4 h-100">
+      <h6 class="fw-bold text-primary">PM Surya Ghar Subsidy &amp; Official Links</h6>
+      <p class="small text-muted mb-2">Configurable slabs (<code>₹30k / ₹60k / ₹78k</code>), scheme status, last verified date, vendor verification aur official <code>.gov.in</code> links manage karein. Har change <strong>Subsidy Audit Log</strong> me save hota hai. Unverified vendor status kabhi claim nahi hota.</p>
+      <a href="{% url 'dashboard:subsidy_settings' %}" class="btn btn-sm btn-outline-primary me-1">Subsidy Settings</a>
+      <a href="{% url 'dashboard:gov_resource_list' %}" class="btn btn-sm btn-outline-secondary">Government Links</a>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="dash-card p-4 h-100">
+      <h6 class="fw-bold text-primary">Solar Calculator &amp; CMS Pages</h6>
+      <p class="small text-muted mb-2">Calculator assumptions backend se control hote hain. Products me multiple photos upload karne par interactive thumbnail gallery, Prev/Next, keyboard arrows aur Zoom lightbox automatic chalta hai. Service detail page compact 4:3 image + Overview + 2-column Key Highlights dikhata hai. Sabhi required fields par laal <span class="text-danger">*</span> dikhta hai.</p>
+      <a href="{% url 'dashboard:calculator_settings' %}" class="btn btn-sm btn-outline-primary me-1">Calculator Settings</a>
+      <a href="{% url 'dashboard:cms_product_list' %}" class="btn btn-sm btn-outline-secondary">Products CMS</a>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="dash-card p-4 h-100">
+      <h6 class="fw-bold text-primary">SMTP Email &amp; SEO Settings</h6>
+      <p class="small text-muted mb-2">SMTP credentials daalne ke baad <strong>Send Test Email</strong> se live verify karein. Quick WhatsApp enquiry notification email background thread me bhejta hai taaki popup turant save ho. SEO Settings me <strong>Canonical Base URL</strong> set karne par WhatsApp quotation share links public domain use karte hain.</p>
+      <a href="{% url 'dashboard:seo_settings' %}" class="btn btn-sm btn-outline-primary me-1">SEO Settings</a>
+      {% if request.user.is_super_admin %}<a href="{% url 'dashboard:email_settings' %}" class="btn btn-sm btn-outline-secondary">Email (SMTP)</a>{% endif %}
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="dash-card p-4 h-100">
+      <h6 class="fw-bold text-primary">Users, Roles &amp; Activity Logs (Super Admin)</h6>
+      <p class="small text-muted mb-2">Least-privilege roles assign karein (<code>Sales Staff</code>, <code>Content Manager</code>, <code>Admin</code>, <code>Super Admin</code>). Har login, update, delete, PDF export aur status change Activity Logs me audit hota hai.</p>
+      {% if request.user.is_super_admin %}
+      <a href="{% url 'accounts:user_list' %}" class="btn btn-sm btn-outline-primary me-1">Users &amp; Roles</a>
+      <a href="{% url 'accounts:activity_logs' %}" class="btn btn-sm btn-outline-secondary">Activity Logs</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Lead Management CRM{% endblock %}
+{% block page_heading %}Lead Management CRM{% endblock %}
+{% block content %}
+<div class="dash-card">
+  <div class="dash-card-header">
+    <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
+      <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search Lead ID, name, phone..." style="width:205px;">
+      <select name="status" class="form-select form-select-sm" style="width:135px;">
+        <option value="">All Status</option>
+        {% for k, v in statuses %}<option value="{{ k }}" {% if status == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+      </select>
+      <select name="source" class="form-select form-select-sm" style="width:165px;">
+        <option value="">All Sources</option>
+        {% for k, v in sources %}<option value="{{ k }}" {% if source == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+      </select>
+      <select name="category" class="form-select form-select-sm" style="width:135px;">
+        <option value="">All Segments</option>
+        {% for k, v in categories %}<option value="{{ k }}" {% if category == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+      </select>
+      {% if staff %}
+      <select name="assigned" class="form-select form-select-sm" style="width:145px;">
+        <option value="">All Staff</option>
+        <option value="unassigned" {% if assigned == "unassigned" %}selected{% endif %}>Unassigned</option>
+        {% for s in staff %}<option value="{{ s.pk }}" {% if assigned == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.display_name }}</option>{% endfor %}
+      </select>
+      {% endif %}
+      <button type="submit" class="btn btn-sm btn-outline-primary">Filter</button>
+    </form>
+    <div class="d-flex gap-2">
+      <a href="{% url 'dashboard:lead_export' %}?status={{ status }}&source={{ source }}" class="btn btn-sm btn-outline-success"><i class="bi bi-download me-1"></i>CSV</a>
+      <a href="{% url 'dashboard:lead_create' %}" class="btn btn-sm btn-primary">+ Add Lead</a>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 small">
+      <thead>
+        <tr>
+          <th>Lead ID</th><th>Customer</th><th>Phone</th><th>Product / Service</th><th>Req. kW</th><th>Source</th><th>Created</th><th>Assigned</th><th>Follow-Up</th><th>Status</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lead in page_obj %}
+        <tr>
+          <td class="text-nowrap">
+            <a href="{% url 'dashboard:lead_detail' lead.pk %}" class="fw-semibold font-monospace">{{ lead.lead_code|default:lead.pk }}</a>
+          </td>
+          <td>
+            <a href="{% url 'dashboard:lead_detail' lead.pk %}" class="fw-semibold">{{ lead.customer_name }}</a>
+            {% if lead.is_possible_duplicate %}<span class="badge bg-warning text-dark ms-1" title="Possible duplicate phone/email">Dup?</span>{% endif %}
+            <div class="text-muted" style="font-size:0.75rem;">
+              {% if lead.city %}{{ lead.city }}{% endif %}
+              {% if lead.email %}{% if lead.city %} &bull; {% endif %}{{ lead.email }}{% endif %}
+            </div>
+            {% if lead.message %}<div class="text-muted text-truncate" style="max-width:210px;font-size:0.74rem;" title="{{ lead.message }}">{{ lead.message|truncatewords:10 }}</div>{% endif %}
+          </td>
+          <td class="text-nowrap">{{ lead.phone }}</td>
+          <td>
+            {% if lead.interested_product %}
+              <span class="small">{{ lead.interested_product.name }}</span>
+            {% elif lead.interested_service %}
+              <span class="small">{{ lead.interested_service.title }}</span>
+            {% elif lead.enquiry_type %}
+              <span class="small text-muted">{{ lead.enquiry_type }}</span>
+            {% else %}-{% endif %}
+          </td>
+          <td class="text-nowrap">{% if lead.required_capacity_kw %}{{ lead.required_capacity_kw }} kW{% else %}-{% endif %}</td>
+          <td class="text-nowrap">
+            {% if lead.enquiry_source == "website_whatsapp" %}
+              <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-whatsapp me-1"></i>{{ lead.get_enquiry_source_display }}</span>
+            {% else %}
+              {{ lead.get_enquiry_source_display }}
+            {% endif %}
+          </td>
+          <td class="text-nowrap text-muted">{{ lead.created_at|date:"d M Y" }}</td>
+          <td>{{ lead.assigned_to.display_name|default:"Unassigned" }}</td>
+          <td class="text-nowrap">{{ lead.next_follow_up_date|date:"d M"|default:"-" }}</td>
+          <td><span class="badge {{ lead.status_badge_class }}">{{ lead.get_status_display }}</span></td>
+          <td class="text-nowrap">
+            <a href="{% url 'dashboard:lead_detail' lead.pk %}" class="btn btn-sm btn-outline-primary">Open</a>
+            <a href="{% url 'dashboard:quotation_create' %}?lead={{ lead.pk }}" class="btn btn-sm btn-warning" title="Create Quotation">Quote</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="11" class="text-center text-muted py-4">No leads found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+  <div class="p-3 border-top">
+    <nav><ul class="pagination pagination-sm justify-content-center mb-0">
+      {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&status={{ status }}&source={{ source }}&category={{ category }}&assigned={{ assigned }}">Prev</a></li>{% endif %}
+      <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+      {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ q }}&status={{ status }}&source={{ source }}&category={{ category }}&assigned={{ assigned }}">Next</a></li>{% endif %}
+    </ul></nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

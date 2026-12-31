@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Get a Quote | {{ site_settings.business_name }}{% endblock %}
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <h1>Request a Solar Quotation</h1>
+    <p>Share your electricity usage and property details for a customized solar proposal.</p>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container" style="max-width:920px;">
+    <div class="solar-card p-4 p-md-5">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form.website }}
+        {% if enquiry_source %}<input type="hidden" name="enquiry_source" value="{{ enquiry_source }}">{% endif %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="row g-3 align-items-end">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+            {{ form.customer_name }}
+            {% if form.customer_name.errors %}<div class="text-danger small">{{ form.customer_name.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Mobile / WhatsApp Number <span class="text-danger">*</span></label>
+            {{ form.phone }}
+            {% if form.phone.errors %}<div class="text-danger small">{{ form.phone.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Email (Optional)</label>
+            {{ form.email }}
+            {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">City / Village</label>
+            {{ form.city }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Customer Category</label>
+            {{ form.customer_category }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Interested Service</label>
+            {{ form.interested_service }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Monthly Bill (₹)</label>
+            {{ form.monthly_electricity_bill }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Monthly Usage (Units/kWh)</label>
+            {{ form.monthly_consumption_kwh }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Required Capacity (kW)</label>
+            {{ form.required_capacity_kw }}
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Installation Address (Optional)</label>
+            {{ form.address }}
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Additional Details / Message</label>
+            {{ form.message }}
+          </div>
+          <div class="col-12 d-flex flex-wrap gap-3 align-items-center pt-2">
+            <button type="submit" class="btn btn-solar-secondary btn-lg px-4">
+              <i class="bi bi-file-earmark-text me-1"></i>Submit Quotation Request
+            </button>
+            {% if site_whatsapp_url %}
+            <a href="{{ site_whatsapp_url }}" target="_blank" rel="noopener" data-wa-enquiry data-wa-requirement="Solar Installation" class="btn btn-whatsapp btn-lg">
+              <i class="bi bi-whatsapp me-1"></i>Quick Quote on WhatsApp
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

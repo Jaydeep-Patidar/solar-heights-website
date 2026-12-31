@@ -1,0 +1,237 @@
+{% extends "dashboard/base.html" %}
+{% load solar_tags %}
+{% block title %}Quotation {{ q.quotation_number }}{% endblock %}
+{% block page_heading %}{{ q.quotation_number }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h4 class="mb-1 fw-bold">{{ q.quotation_number }} <span class="badge {{ q.status_badge_class }} fs-6">{{ q.get_status_display }}</span> <span class="badge bg-light text-dark border fs-6">v{{ q.revision_number }}</span></h4>
+    <div class="small text-muted">Prepared for <strong>{{ q.customer_name }}</strong> &bull; {{ q.phone }} &bull; Valid until {{ q.validity_date|date:"d M Y" }}</div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'dashboard:quotation_pdf' q.pk %}" target="_blank" class="btn btn-dark"><i class="bi bi-file-pdf me-1"></i>View PDF</a>
+    <a href="{% url 'dashboard:quotation_pdf' q.pk %}?download=1" class="btn btn-outline-dark"><i class="bi bi-download me-1"></i>Download PDF</a>
+    <a href="{{ wa_share_url }}" target="_blank" class="btn btn-success"><i class="bi bi-whatsapp me-1"></i>Share WhatsApp</a>
+    <a href="{% url 'dashboard:quotation_edit' q.pk %}" class="btn btn-outline-primary">Edit</a>
+    <form method="post" action="{% url 'dashboard:quotation_duplicate' q.pk %}" class="d-inline">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-secondary">Duplicate</button>
+    </form>
+  </div>
+</div>
+
+<!-- Status & Order Actions -->
+<div class="dash-card p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div class="d-flex flex-wrap gap-2">
+    <form method="post" action="{% url 'dashboard:quotation_status' q.pk 'sent' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-primary">Mark Sent</button></form>
+    <form method="post" action="{% url 'dashboard:quotation_status' q.pk 'accepted' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-success">Mark Accepted</button></form>
+    <form method="post" action="{% url 'dashboard:quotation_status' q.pk 'rejected' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Mark Rejected</button></form>
+    <form method="post" action="{% url 'dashboard:quotation_status' q.pk 'expired' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-warning">Mark Expired</button></form>
+  </div>
+  <div>
+    {% if existing_order %}
+      <a href="{% url 'dashboard:order_detail' existing_order.pk %}" class="btn btn-sm btn-success"><i class="bi bi-bag-check me-1"></i>View Order {{ existing_order.order_number }}</a>
+    {% elif q.status == "accepted" %}
+      <form method="post" action="{% url 'dashboard:quotation_convert_order' q.pk %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-success fw-bold"><i class="bi bi-arrow-right-circle me-1"></i>Convert to Confirmed Order</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="dash-card mb-4">
+      <div class="dash-card-header"><h6 class="mb-0 fw-bold">Snapshot Business &amp; Customer Info</h6></div>
+      <div class="p-4 row g-3 small">
+        <div class="col-md-6">
+          <div class="text-muted">Business Snapshot (immutable)</div>
+          <div class="fw-bold">{{ q.snapshot_business_name }}</div>
+          <div>{{ q.snapshot_address }}</div>
+          <div>Ph: {{ q.snapshot_phone }}{% if q.snapshot_gstin %} | GSTIN: {{ q.snapshot_gstin }}{% endif %}</div>
+        </div>
+        <div class="col-md-6">
+          <div class="text-muted">Customer Details</div>
+          <div class="fw-bold">{{ q.customer_name }} ({{ q.get_customer_category_display }})</div>
+          <div>{{ q.address }} {{ q.city }}</div>
+          <div>Ph: {{ q.phone }}{% if q.email %} | {{ q.email }}{% endif %}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-card mb-4">
+      <div class="dash-card-header"><h6 class="mb-0 fw-bold">Quotation Items ({{ items.count }})</h6></div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0 small">
+          <thead><tr><th>#</th><th>Item</th><th class="text-end">Qty</th><th class="text-end">Unit Price</th><th class="text-end">Disc.</th><th class="text-end">GST</th><th class="text-end">Total</th></tr></thead>
+          <tbody>
+            {% for it in items %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td>
+                <div class="fw-semibold">{{ it.item_name }}</div>
+                <div class="text-muted">{{ it.brand }} {{ it.model_number }} {{ it.description }}</div>
+              </td>
+              <td class="text-end">{{ it.quantity }} {{ it.unit }}</td>
+              <td class="text-end">{{ it.unit_price|inr }}</td>
+              <td class="text-end">{{ it.discount_amount|inr }}</td>
+              <td class="text-end">{{ it.gst_rate }}% ({{ it.gst_amount|inr }})</td>
+              <td class="text-end fw-bold">{{ it.line_total|inr }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="dash-card mb-4">
+      <div class="dash-card-header">
+        <h6 class="mb-0 fw-bold">Payment History ({{ payments.count }})</h6>
+        <span class="badge bg-success-subtle text-success border border-success-subtle">Total Recorded: {{ total_recorded_payments|inr }}</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0 small">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Method</th>
+              <th>Reference</th>
+              <th>Notes</th>
+              <th>Recorded By</th>
+              <th class="text-end">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in payments %}
+            <tr>
+              <td class="text-nowrap">{{ p.payment_date|date:"d M Y" }}</td>
+              <td class="text-nowrap">{{ p.get_method_display }}</td>
+              <td>{{ p.reference|default:"-" }}</td>
+              <td>{{ p.notes|default:"-" }}</td>
+              <td>{{ p.recorded_by.display_name|default:"-" }}</td>
+              <td class="text-end fw-bold text-success text-nowrap">{{ p.amount|inr }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" class="text-center text-muted py-3">
+                No payment records logged yet.
+                {% if q.advance_payment > 0 %}
+                  <div class="mt-1 text-dark">Advance entered on quotation: <strong>{{ q.advance_payment|inr }}</strong></div>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          {% if payments %}
+          <tfoot class="table-light">
+            <tr>
+              <th colspan="5" class="text-end">Total Recorded Payments</th>
+              <th class="text-end text-success">{{ total_recorded_payments|inr }}</th>
+            </tr>
+          </tfoot>
+          {% endif %}
+        </table>
+      </div>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-card-header"><h6 class="mb-0 fw-bold">Email Quotation &amp; Activity History</h6></div>
+      <div class="p-3">
+        <form method="post" action="{% url 'dashboard:quotation_email' q.pk %}" class="d-flex gap-2 mb-3">
+          {% csrf_token %}
+          <input type="email" name="recipient_email" value="{{ q.email }}" class="form-control form-control-sm" placeholder="customer@example.com" required>
+          <button type="submit" class="btn btn-sm btn-primary text-nowrap"><i class="bi bi-envelope me-1"></i>Send PDF Email</button>
+        </form>
+        <ul class="list-group list-group-flush small">
+          {% for act in activities %}
+          <li class="list-group-item px-0">
+            <strong>{{ act.action }}</strong> (v{{ act.revision_number }}) &bull; <span class="text-muted">{{ act.created_at|date:"d M Y H:i" }}</span>
+            <div class="text-muted">{{ act.description }}</div>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="dash-card mb-4">
+      <div class="dash-card-header"><h6 class="mb-0 fw-bold">Financial Summary</h6></div>
+      <div class="p-3 small">
+        <div class="d-flex justify-content-between mb-1"><span>Subtotal</span><strong>{{ q.subtotal|inr }}</strong></div>
+        {% if q.item_discount_total > 0 %}<div class="d-flex justify-content-between mb-1"><span>Item Discounts</span><strong>-{{ q.item_discount_total|inr }}</strong></div>{% endif %}
+        {% if q.additional_discount > 0 %}<div class="d-flex justify-content-between mb-1"><span>Additional Discount</span><strong>-{{ q.additional_discount|inr }}</strong></div>{% endif %}
+        <div class="d-flex justify-content-between mb-1"><span>Taxable Amount</span><strong>{{ q.taxable_amount|inr }}</strong></div>
+        {% for tb in taxes %}
+        <div class="d-flex justify-content-between mb-1 text-muted"><span>{{ tb.tax_name }}</span><span>{{ tb.tax_amount|inr }}</span></div>
+        {% endfor %}
+        <div class="d-flex justify-content-between mb-1"><span>Total GST</span><strong>{{ q.gst_total|inr }}</strong></div>
+        {% if q.additional_charges > 0 %}<div class="d-flex justify-content-between mb-1"><span>Additional Charges</span><strong>{{ q.additional_charges|inr }}</strong></div>{% endif %}
+        {% if q.transportation_charges > 0 %}<div class="d-flex justify-content-between mb-1"><span>Transportation</span><strong>{{ q.transportation_charges|inr }}</strong></div>{% endif %}
+        <hr class="my-2">
+        <div class="d-flex justify-content-between fs-6 text-primary"><span><strong>Grand Total</strong></span><strong>{{ q.grand_total|inr }}</strong></div>
+        <div class="d-flex justify-content-between mt-1"><span>Advance Paid</span><strong>{{ q.advance_payment|inr }}</strong></div>
+        <div class="d-flex justify-content-between mt-1"><span>Balance Due</span><strong>{{ q.remaining_balance|inr }}</strong></div>
+        {% if q.include_pm_surya_ghar or q.subsidy_estimate_amount %}
+        <div class="border border-primary rounded p-2 small mt-3" style="background:#f0f7ff;">
+          <div class="fw-bold text-primary mb-1">
+            {{ q.snapshot_subsidy_scheme_name|default:"PM Surya Ghar: Muft Bijli Yojana" }} (Separate Info)
+          </div>
+          {% if q.snapshot_subsidy_scheme_status %}
+          <div class="text-muted mb-1">Status Snapshot: <strong>{{ q.snapshot_subsidy_scheme_status }}</strong>
+            {% if q.snapshot_subsidy_verified and q.snapshot_subsidy_verified_date %}(Verified {{ q.snapshot_subsidy_verified_date|date:"d M Y" }}){% elif not q.snapshot_subsidy_verified %}(Pending Verification){% endif %}
+          </div>
+          {% endif %}
+          {% if q.include_pm_surya_ghar and not q.snapshot_subsidy_eligible %}
+            <div class="fw-semibold text-danger mb-1">Estimated CFA: Not Eligible (₹0.00)</div>
+          {% else %}
+            <div class="fw-bold text-primary mb-1">Estimated Subsidy: {{ q.subsidy_estimate_amount|inr }}</div>
+          {% endif %}
+          {% if q.snapshot_subsidy_rate_summary %}<div class="text-muted mb-1">{{ q.snapshot_subsidy_rate_summary }}</div>{% endif %}
+          {% if q.snapshot_subsidy_eligibility_note %}<div class="text-muted mb-1">{{ q.snapshot_subsidy_eligibility_note }}</div>{% endif %}
+          {% if q.snapshot_vendor_registered_verified and q.snapshot_vendor_registration_number %}
+          <div class="text-success mb-1"><i class="bi bi-patch-check-fill me-1"></i>Verified Vendor: {{ q.snapshot_vendor_registration_number }}</div>
+          {% endif %}
+          <div class="fw-semibold mt-1" style="font-size:0.74rem;">NOT deducted from Grand Total, Advance, or Balance.</div>
+          <a href="{{ q.snapshot_subsidy_source_url|default:'https://pmsuryaghar.gov.in' }}" target="_blank" rel="noopener" style="font-size:0.74rem;">Official Portal</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="dash-card mb-4">
+      <div class="dash-card-header"><h6 class="mb-0 fw-bold">Record Payment</h6></div>
+      <div class="p-3">
+        <form method="post" action="{% url 'dashboard:quotation_add_payment' q.pk %}">
+          {% csrf_token %}
+          {% for field in payment_form %}
+          <div class="mb-2"><label class="form-label small fw-semibold mb-1">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>{{ field }}</div>
+          {% endfor %}
+          <button type="submit" class="btn btn-sm btn-outline-success w-100 mt-1">Save Payment</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-card-header"><h6 class="mb-0 fw-bold">Secure Share Link</h6></div>
+      <div class="p-3 small">
+        <p class="text-muted mb-2">Time-limited signed PDF URL for customer viewing (tracks Viewed status only when opened by customer):</p>
+        {% if is_local_share_url %}
+        <div class="alert alert-warning small py-2 px-2 mb-2">
+          <i class="bi bi-exclamation-triangle-fill me-1"></i>
+          <strong>Local URL detected:</strong> WhatsApp does <strong>not</strong> make <code>127.0.0.1</code> / <code>localhost</code> clickable, and customers cannot open it from their phone. Once deployed live (or after setting a public URL in <em>SEO Settings &gt; Canonical Base URL</em>), it will send as a clickable link automatically.
+        </div>
+        {% endif %}
+        <div class="input-group input-group-sm mb-2">
+          <input type="text" readonly id="sharePdfLinkInput" class="form-control" value="{{ share_pdf_url }}" onclick="this.select()">
+          <button type="button" class="btn btn-outline-primary" id="copySharePdfBtn" onclick="navigator.clipboard?.writeText(document.getElementById('sharePdfLinkInput').value).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',1500);});">Copy</button>
+        </div>
+        <a href="{{ share_pdf_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-dark w-100">
+          <i class="bi bi-box-arrow-up-right me-1"></i>Open Shared PDF Link
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

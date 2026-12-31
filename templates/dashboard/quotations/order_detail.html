@@ -1,0 +1,52 @@
+{% extends "dashboard/base.html" %}
+{% load solar_tags %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block page_heading %}{{ order.order_number }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="dash-card mb-4">
+      <div class="dash-card-header">
+        <h6 class="mb-0 fw-bold">Order Summary</h6>
+        <a href="{% url 'dashboard:quotation_detail' order.quotation_id %}" class="btn btn-sm btn-outline-primary">View Source Quotation</a>
+      </div>
+      <div class="p-4 row g-3 small">
+        <div class="col-md-4"><span class="text-muted d-block">Customer</span><strong>{{ order.customer_name }}</strong></div>
+        <div class="col-md-4"><span class="text-muted d-block">Phone</span><strong>{{ order.phone }}</strong></div>
+        <div class="col-md-4"><span class="text-muted d-block">Order Date</span><strong>{{ order.order_date|date:"d M Y" }}</strong></div>
+        <div class="col-md-4"><span class="text-muted d-block">Total Amount</span><strong>{{ order.total_amount|inr }}</strong></div>
+        <div class="col-md-4"><span class="text-muted d-block">Advance</span><strong>{{ order.advance_amount|inr }}</strong></div>
+        <div class="col-md-4"><span class="text-muted d-block">Balance</span><strong>{{ order.balance_amount|inr }}</strong></div>
+      </div>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-card-header"><h6 class="mb-0 fw-bold">Order Line Items</h6></div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0 small">
+          <thead><tr><th>Item</th><th class="text-end">Qty</th><th class="text-end">Total</th></tr></thead>
+          <tbody>
+            {% for it in items %}
+            <tr><td>{{ it.item_name }}</td><td class="text-end">{{ it.quantity }} {{ it.unit }}</td><td class="text-end fw-semibold">{{ it.line_total|inr }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="dash-card">
+      <div class="dash-card-header"><h6 class="mb-0 fw-bold">Update Order Status</h6></div>
+      <div class="p-3">
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3"><label class="form-label small fw-semibold">Status</label>{{ form.status }}</div>
+          <div class="mb-3"><label class="form-label small fw-semibold">Notes</label>{{ form.notes }}</div>
+          <button type="submit" class="btn btn-primary w-100">Update Order</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,401 @@
+{% extends "base.html" %}
+{% load solar_tags %}
+
+{% block content %}
+{% for sec in sections %}
+
+  {% if sec.section_key == "hero" %}
+  <section class="hero-section">
+    <div class="container">
+      <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-lg-7">
+          <div class="hero-badge">
+            <i class="bi bi-sun-fill text-solar-secondary"></i>
+            <span>{{ site_settings.business_type_label }} &bull; {{ site_settings.city }}, {{ site_settings.state }}</span>
+          </div>
+          <h1 class="mb-3">{{ sec.title }}</h1>
+          {% if sec.subtitle %}
+          <p class="lead text-white-50 mb-3">{{ sec.subtitle }}</p>
+          {% endif %}
+          {% if sec.content %}
+          <p class="mb-4 opacity-75">{{ sec.content }}</p>
+          {% endif %}
+          <div class="d-flex flex-wrap gap-3">
+            {% if sec.cta_text and sec.cta_url %}
+            <a href="{{ sec.cta_url }}" class="btn btn-solar-secondary btn-lg">
+              {{ sec.cta_text }} <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+            {% endif %}
+            {% if sec.secondary_cta_text and sec.secondary_cta_url %}
+            <a href="{{ sec.secondary_cta_url }}" class="btn btn-outline-light btn-lg">
+              <i class="bi bi-calculator me-1"></i>{{ sec.secondary_cta_text }}
+            </a>
+            {% endif %}
+            {% if site_whatsapp_url %}
+            <a href="{{ site_whatsapp_url }}" target="_blank" rel="noopener" data-wa-enquiry data-wa-requirement="Solar Installation" class="btn btn-whatsapp btn-lg">
+              <i class="bi bi-whatsapp me-1"></i>WhatsApp Us
+            </a>
+            {% endif %}
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="hero-visual-card">
+            {% if site_settings.hero_image %}
+              <img src="{{ site_settings.hero_image.url }}" alt="{{ site_settings.business_name }}" loading="eager">
+            {% else %}
+              <div class="hero-placeholder">
+                <i class="bi bi-brightness-high-fill text-solar-secondary mb-3" style="font-size:4rem;"></i>
+                <h4 class="text-white mb-2">Residential &bull; Commercial &bull; Industrial</h4>
+                <p class="small text-white-50 mb-0">Upload your hero solar project image in Admin Dashboard &gt; Branding Settings.</p>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% elif sec.section_key == "segments" %}
+  <section class="section-pad bg-solar-surface">
+    <div class="container">
+      <div class="text-center mb-5 reveal">
+        <div class="section-eyebrow">Customer Segments</div>
+        <h2 class="section-title">{{ sec.title }}</h2>
+        {% if sec.subtitle %}<p class="section-subtitle mx-auto">{{ sec.subtitle }}</p>{% endif %}
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4 reveal">
+          <div class="solar-card p-4">
+            <div class="icon-box icon-box-accent"><i class="bi bi-house-check"></i></div>
+            <h4>Residential Solar</h4>
+            <p class="text-muted mb-3">Rooftop solar systems tailored for homes to offset household electricity bills with clean, quiet generation.</p>
+            {% if modules.quote %}
+            <a href="{% url 'leads:quote' %}?customer_category=residential" class="fw-semibold text-solar-primary">Request Home Quote <i class="bi bi-arrow-right"></i></a>
+            {% endif %}
+          </div>
+        </div>
+        <div class="col-md-4 reveal">
+          <div class="solar-card p-4">
+            <div class="icon-box"><i class="bi bi-building"></i></div>
+            <h4>Commercial Solar</h4>
+            <p class="text-muted mb-3">Reliable daytime power generation for shops, offices, schools, hospitals, and commercial complexes.</p>
+            {% if modules.quote %}
+            <a href="{% url 'leads:quote' %}?customer_category=commercial" class="fw-semibold text-solar-primary">Request Commercial Quote <i class="bi bi-arrow-right"></i></a>
+            {% endif %}
+          </div>
+        </div>
+        <div class="col-md-4 reveal">
+          <div class="solar-card p-4">
+            <div class="icon-box"><i class="bi bi-buildings"></i></div>
+            <h4>Industrial Solar</h4>
+            <p class="text-muted mb-3">High-capacity solar systems planned for factories, cold storages, warehouses, and industrial energy loads.</p>
+            {% if modules.quote %}
+            <a href="{% url 'leads:quote' %}?customer_category=industrial" class="fw-semibold text-solar-primary">Request Industrial Quote <i class="bi bi-arrow-right"></i></a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% elif sec.section_key == "about_intro" %}
+  <section class="section-pad">
+    <div class="container">
+      <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-lg-6 reveal">
+          <div class="section-eyebrow">About Us</div>
+          <h2 class="section-title">{{ sec.title }}</h2>
+          {% if sec.subtitle %}<p class="lead fs-6 text-solar-accent fw-semibold">{{ sec.subtitle }}</p>{% endif %}
+          <p class="text-muted">{{ sec.content|default:site_settings.about_intro }}</p>
+          <p class="small text-muted"><i class="bi bi-geo-alt-fill text-solar-primary me-1"></i><strong>Service Coverage:</strong> {{ site_settings.service_coverage }}</p>
+          {% if sec.cta_text and sec.cta_url %}
+          <a href="{{ sec.cta_url }}" class="btn btn-solar-primary mt-2">{{ sec.cta_text }}</a>
+          {% endif %}
+        </div>
+        <div class="col-lg-6 reveal">
+          <div class="solar-card p-2">
+            {% if site_settings.about_image %}
+              <img src="{{ site_settings.about_image.url }}" alt="{{ site_settings.business_name }}" class="img-fluid rounded-3" style="width:100%;height:340px;object-fit:cover;" loading="lazy">
+            {% else %}
+              <div class="p-5 bg-solar-surface rounded-3 text-center">
+                <i class="bi bi-solar-panel text-solar-primary" style="font-size:3.5rem;"></i>
+                <h5 class="mt-3 mb-1">{{ site_settings.business_name }}</h5>
+                <p class="text-muted small mb-0">{{ site_settings.address }}</p>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% elif sec.section_key == "services" and featured_services %}
+  <section class="section-pad bg-solar-surface">
+    <div class="container">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3 reveal">
+        <div>
+          <div class="section-eyebrow">What We Offer</div>
+          <h2 class="section-title mb-1">{{ sec.title }}</h2>
+          {% if sec.subtitle %}<p class="section-subtitle mb-0">{{ sec.subtitle }}</p>{% endif %}
+        </div>
+        {% if sec.cta_text and sec.cta_url %}
+        <a href="{{ sec.cta_url }}" class="btn btn-outline-primary fw-semibold">{{ sec.cta_text }}</a>
+        {% endif %}
+      </div>
+      <div class="row g-4">
+        {% for service in featured_services %}
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="solar-card p-4 d-flex flex-column">
+            <div class="icon-box"><i class="bi {{ service.icon_class|default:'bi-sun' }}"></i></div>
+            <h5>{{ service.title }}</h5>
+            <p class="text-muted small flex-grow-1">{{ service.short_description|truncatewords:22 }}</p>
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+              <a href="{% url 'cms:service_detail' service.slug %}" class="fw-semibold small text-solar-primary">Learn More <i class="bi bi-arrow-right"></i></a>
+              {% wa_contextual "Hello, I would like details about "|add:service.title as s_wa %}
+              {% if s_wa %}
+              <a href="{{ s_wa }}" target="_blank" rel="noopener" data-wa-enquiry data-wa-requirement="{% if 'maintenance' in service.title|lower %}Solar Maintenance{% elif 'residential' in service.title|lower %}Residential Solar{% elif 'commercial' in service.title|lower %}Commercial Solar{% elif 'industrial' in service.title|lower %}Industrial Solar{% else %}Solar Installation{% endif %}" data-wa-service-id="{{ service.pk }}" class="text-success small fw-semibold"><i class="bi bi-whatsapp me-1"></i>Enquire</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% elif sec.section_key == "products" and featured_products %}
+  <section class="section-pad">
+    <div class="container">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3 reveal">
+        <div>
+          <div class="section-eyebrow">Product Catalog</div>
+          <h2 class="section-title mb-1">{{ sec.title }}</h2>
+          {% if sec.subtitle %}<p class="section-subtitle mb-0">{{ sec.subtitle }}</p>{% endif %}
+        </div>
+        {% if sec.cta_text and sec.cta_url %}
+        <a href="{{ sec.cta_url }}" class="btn btn-outline-primary fw-semibold">{{ sec.cta_text }}</a>
+        {% endif %}
+      </div>
+      <div class="row g-4">
+        {% for product in featured_products %}
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="solar-card d-flex flex-column">
+            <div class="card-img-wrap">
+              {% with img=product.primary_image %}
+                {% if img %}
+                  <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}" loading="lazy">
+                {% else %}
+                  <i class="bi bi-box-seam text-muted" style="font-size:2.8rem;"></i>
+                {% endif %}
+              {% endwith %}
+            </div>
+            <div class="p-4 d-flex flex-column flex-grow-1">
+              {% if product.category %}<span class="badge bg-light text-dark border align-self-start mb-2">{{ product.category.name }}</span>{% endif %}
+              <h5 class="mb-1">{{ product.name }}</h5>
+              {% if product.brand %}<p class="small text-muted mb-2">{{ product.brand }}{% if product.model_number %} &bull; {{ product.model_number }}{% endif %}</p>{% endif %}
+              <p class="small text-muted flex-grow-1">{{ product.short_description|truncatewords:18 }}</p>
+              <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                <span class="fw-bold text-solar-primary small">{% if product.price %}{{ product.price|inr }}{% else %}Request Price{% endif %}</span>
+                <a href="{% url 'cms:product_detail' product.slug %}" class="btn btn-sm btn-solar-primary">Details</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% elif sec.section_key == "why_choose_us" %}
+  <section class="section-pad bg-solar-surface">
+    <div class="container">
+      <div class="text-center mb-5 reveal">
+        <div class="section-eyebrow">Our Approach</div>
+        <h2 class="section-title">{{ sec.title }}</h2>
+        {% if sec.subtitle %}<p class="section-subtitle mx-auto">{{ sec.subtitle }}</p>{% endif %}
+      </div>
+      <div class="row g-4">
+        {% for line in sec.content|split_lines %}
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="solar-card p-4">
+            <div class="d-flex gap-3">
+              <div class="text-solar-accent fs-4"><i class="bi bi-patch-check-fill"></i></div>
+              {% with parts=line|pipe_parts %}
+              <div>
+                <h6 class="fw-bold mb-1">{{ parts.0 }}</h6>
+                {% if parts.1 %}<p class="small text-muted mb-0">{{ parts.1 }}</p>{% endif %}
+              </div>
+              {% endwith %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% elif sec.section_key == "projects" and featured_projects %}
+  <section class="section-pad">
+    <div class="container">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3 reveal">
+        <div>
+          <div class="section-eyebrow">Portfolio</div>
+          <h2 class="section-title mb-1">{{ sec.title }}</h2>
+          {% if sec.subtitle %}<p class="section-subtitle mb-0">{{ sec.subtitle }}</p>{% endif %}
+        </div>
+        {% if sec.cta_text and sec.cta_url %}
+        <a href="{{ sec.cta_url }}" class="btn btn-outline-primary fw-semibold">{{ sec.cta_text }}</a>
+        {% endif %}
+      </div>
+      <div class="row g-4">
+        {% for project in featured_projects %}
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="solar-card d-flex flex-column">
+            <div class="card-img-wrap">
+              {% with img=project.primary_image %}
+                {% if img %}
+                  <img src="{{ img.image.url }}" alt="{{ project.title }}" loading="lazy">
+                {% else %}
+                  <i class="bi bi-images text-muted" style="font-size:2.8rem;"></i>
+                {% endif %}
+              {% endwith %}
+            </div>
+            <div class="p-4 flex-grow-1 d-flex flex-column">
+              <div class="d-flex gap-2 mb-2">
+                <span class="badge bg-primary-subtle text-primary">{{ project.get_project_category_display }}</span>
+                {% if project.system_capacity_kw %}<span class="badge bg-warning-subtle text-dark">{{ project.system_capacity_kw }} kW</span>{% endif %}
+              </div>
+              <h5 class="mb-1">{{ project.title }}</h5>
+              {% if project.location %}<p class="small text-muted mb-3"><i class="bi bi-geo-alt me-1"></i>{{ project.location }}</p>{% endif %}
+              <a href="{% url 'cms:project_detail' project.slug %}" class="mt-auto fw-semibold small text-solar-primary">View Project <i class="bi bi-arrow-right"></i></a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% elif sec.section_key == "benefits" %}
+  <section class="section-pad bg-solar-primary text-white">
+    <div class="container">
+      <div class="text-center mb-5 reveal">
+        <div class="section-eyebrow text-solar-secondary">Why Solar</div>
+        <h2 class="section-title text-white">{{ sec.title }}</h2>
+        {% if sec.subtitle %}<p class="text-white-50 mx-auto" style="max-width:650px;">{{ sec.subtitle }}</p>{% endif %}
+      </div>
+      <div class="row g-4">
+        {% for line in sec.content|split_lines %}
+        <div class="col-md-6 col-lg-3 reveal">
+          <div class="p-4 rounded-3 h-100" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);">
+            <i class="bi bi-sun text-solar-secondary fs-3 mb-2 d-block"></i>
+            {% with parts=line|pipe_parts %}
+            <h6 class="text-white fw-bold mb-1">{{ parts.0 }}</h6>
+            {% if parts.1 %}<p class="small mb-0 text-white-50">{{ parts.1 }}</p>{% endif %}
+            {% endwith %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% elif sec.section_key == "subsidy" and subsidy %}
+  <section class="section-pad">
+    <div class="container">
+      <div class="solar-card p-4 p-md-5 reveal" style="border-left:5px solid var(--solar-secondary);">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-8">
+            <div class="section-eyebrow">Government Schemes</div>
+            <h2 class="section-title mb-2">{{ sec.title }}</h2>
+            <p class="text-muted mb-2">{{ sec.content|default:subsidy.overview }}</p>
+            <p class="small text-muted mb-0"><i class="bi bi-info-circle me-1"></i>{{ subsidy.disclaimer_text }}</p>
+          </div>
+          <div class="col-lg-4 text-lg-end">
+            {% if sec.cta_text and sec.cta_url %}
+            <a href="{{ sec.cta_url }}" class="btn btn-solar-primary">{{ sec.cta_text }}</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% elif sec.section_key == "testimonials" and testimonials %}
+  <section class="section-pad bg-solar-surface">
+    <div class="container">
+      <div class="text-center mb-5 reveal">
+        <div class="section-eyebrow">Customer Feedback</div>
+        <h2 class="section-title">{{ sec.title }}</h2>
+        {% if sec.subtitle %}<p class="section-subtitle mx-auto">{{ sec.subtitle }}</p>{% endif %}
+      </div>
+      <div class="row g-4">
+        {% for t in testimonials %}
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="solar-card p-4">
+            <div class="text-warning mb-2">
+              {% for i in "12345" %}
+                {% if forloop.counter <= t.rating %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star"></i>{% endif %}
+              {% endfor %}
+            </div>
+            <p class="text-muted fst-italic">"{{ t.message }}"</p>
+            <div class="fw-bold text-solar-primary">{{ t.customer_name }}</div>
+            <div class="small text-muted">{{ t.location }}{% if t.customer_type %} &bull; {{ t.customer_type }}{% endif %}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% elif sec.section_key == "faqs" and faqs %}
+  <section class="section-pad">
+    <div class="container" style="max-width:860px;">
+      <div class="text-center mb-5 reveal">
+        <div class="section-eyebrow">Questions</div>
+        <h2 class="section-title">{{ sec.title }}</h2>
+        {% if sec.subtitle %}<p class="section-subtitle mx-auto">{{ sec.subtitle }}</p>{% endif %}
+      </div>
+      <div class="accordion reveal" id="homeFaq">
+        {% for faq in faqs %}
+        <div class="accordion-item border rounded-3 mb-2 overflow-hidden">
+          <h3 class="accordion-header">
+            <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ faq.pk }}">
+              {{ faq.question }}
+            </button>
+          </h3>
+          <div id="faq{{ faq.pk }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#homeFaq">
+            <div class="accordion-body text-muted">{{ faq.answer }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% elif sec.section_key == "contact_cta" %}
+  <section class="section-pad pb-0">
+    <div class="container">
+      <div class="rounded-4 p-4 p-md-5 text-white text-center reveal" style="background-color: var(--solar-primary);">
+        <h2 class="text-white mb-2">{{ sec.title }}</h2>
+        {% if sec.subtitle %}<p class="text-white-50 mb-4 mx-auto" style="max-width:640px;">{{ sec.subtitle }}</p>{% endif %}
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+          {% if sec.cta_text and sec.cta_url %}
+          <a href="{{ sec.cta_url }}" class="btn btn-solar-secondary btn-lg">{{ sec.cta_text }}</a>
+          {% endif %}
+          {% if sec.secondary_cta_text and sec.secondary_cta_url %}
+          <a href="{{ sec.secondary_cta_url }}" class="btn btn-outline-light btn-lg">{{ sec.secondary_cta_text }}</a>
+          {% endif %}
+          {% if site_whatsapp_url %}
+          <a href="{{ site_whatsapp_url }}" target="_blank" rel="noopener" data-wa-enquiry data-wa-requirement="" class="btn btn-whatsapp btn-lg">
+            <i class="bi bi-whatsapp me-1"></i>WhatsApp
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+{% endfor %}
+{% endblock %}

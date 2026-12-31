@@ -1,0 +1,152 @@
+{% extends "dashboard/base.html" %}
+{% block title %}PM Surya Ghar Subsidy Settings{% endblock %}
+{% block page_heading %}PM Surya Ghar Subsidy Controls &amp; Audit Log{% endblock %}
+{% block content %}
+<div class="alert alert-warning small d-flex gap-2 align-items-start">
+  <i class="bi bi-shield-exclamation fs-5 mt-1"></i>
+  <div>
+    <strong>Compliance Rules:</strong> Never claim vendor registration unless verified. Never publish outdated scheme status as open.
+    Verify current slabs and status against <a href="https://pmsuryaghar.gov.in" target="_blank" rel="noopener" class="fw-semibold">https://pmsuryaghar.gov.in</a>.
+    Changes apply to <strong>new</strong> calculator estimates and quotations only — previously issued quotations preserve their immutable historical snapshot.
+  </div>
+</div>
+
+<div class="dash-card mb-4">
+  <div class="dash-card-header">
+    <div>
+      <h6 class="mb-0 fw-bold">{{ subsidy_cfg.scheme_name }}</h6>
+      <small class="text-muted">Configured Slabs: <strong>{{ subsidy_cfg.get_slab_summary }}</strong></small>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <a href="{% url 'dashboard:gov_resource_list' %}" class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-bank me-1"></i>Manage Official Links
+      </a>
+      <span class="badge {{ subsidy_cfg.status_badge_class }}">
+        {% if subsidy_cfg.is_scheme_verified %}
+          {{ subsidy_cfg.get_scheme_status_display }} (Verified)
+        {% else %}
+          Pending Admin Verification
+        {% endif %}
+      </span>
+    </div>
+  </div>
+  <div class="p-4">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.errors %}
+      <div class="alert alert-danger small">
+        <strong>Could not save changes. Please fix the highlighted fields below:</strong>
+        <ul class="mb-0 mt-1">
+          {% for field, errs in form.errors.items %}
+            <li><strong>{{ field|title }}:</strong> {{ errs.0 }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+      <h6 class="fw-bold text-primary mb-3">1. Scheme Status &amp; Visibility</h6>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.scheme_name.label }}</label>{{ form.scheme_name }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.heading.label }}</label>{{ form.heading }}</div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">{{ form.scheme_status.label }}</label>{{ form.scheme_status }}</div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">{{ form.last_verified_date.label }}</label>{{ form.last_verified_date }}{% if form.last_verified_date.errors %}<div class="text-danger small">{{ form.last_verified_date.errors.0 }}</div>{% endif %}</div>
+        <div class="col-md-4">
+          <div class="form-check form-switch mt-4">
+            {{ form.is_scheme_verified }} <label class="form-check-label fw-semibold">{{ form.is_scheme_verified.label }}</label>
+          </div>
+          <div class="form-text">{{ form.is_scheme_verified.help_text }}</div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-check form-switch">
+            {{ form.show_in_calculator }} <label class="form-check-label fw-semibold">{{ form.show_in_calculator.label }}</label>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-check form-switch">
+            {{ form.show_in_quotations }} <label class="form-check-label fw-semibold">{{ form.show_in_quotations.label }}</label>
+          </div>
+        </div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.official_portal_label.label }}</label>{{ form.official_portal_label }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.official_portal_url.label }}</label>{{ form.official_portal_url }}{% if form.official_portal_url.errors %}<div class="text-danger small">{{ form.official_portal_url.errors.0 }}</div>{% endif %}</div>
+      </div>
+
+      <hr>
+      <h6 class="fw-bold text-primary mb-3">2. Configurable Subsidy Slabs (Residential CFA in ₹)</h6>
+      <div class="row g-3 mb-4">
+        <div class="col-md-3"><label class="form-label small fw-semibold">First 1 kW (₹)</label>{{ form.slab_1_kw_amount }}{% if form.slab_1_kw_amount.errors %}<div class="text-danger small">{{ form.slab_1_kw_amount.errors.0 }}</div>{% endif %}</div>
+        <div class="col-md-3"><label class="form-label small fw-semibold">First 2 kW (₹)</label>{{ form.slab_2_kw_amount }}{% if form.slab_2_kw_amount.errors %}<div class="text-danger small">{{ form.slab_2_kw_amount.errors.0 }}</div>{% endif %}</div>
+        <div class="col-md-3"><label class="form-label small fw-semibold">3 kW &amp; Above (₹)</label>{{ form.slab_3_kw_max_amount }}{% if form.slab_3_kw_max_amount.errors %}<div class="text-danger small">{{ form.slab_3_kw_max_amount.errors.0 }}</div>{% endif %}</div>
+        <div class="col-md-3"><label class="form-label small fw-semibold">Hard Max Cap (₹)</label>{{ form.max_subsidy_cap }}{% if form.max_subsidy_cap.errors %}<div class="text-danger small">{{ form.max_subsidy_cap.errors.0 }}</div>{% endif %}</div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold d-block">{{ form.eligible_categories_select.label }}</label>
+          <div class="border rounded p-2 bg-light">{{ form.eligible_categories_select }}</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold d-block">{{ form.eligible_system_types_select.label }}</label>
+          <div class="border rounded p-2 bg-light">{{ form.eligible_system_types_select }}</div>
+        </div>
+      </div>
+
+      <hr>
+      <h6 class="fw-bold text-primary mb-3">3. Vendor Registration Verification</h6>
+      <div class="row g-3 mb-4">
+        <div class="col-12">
+          <div class="form-check form-switch">
+            {{ form.vendor_registered_verified }} <label class="form-check-label fw-semibold">{{ form.vendor_registered_verified.label }}</label>
+          </div>
+          <div class="form-text">Only displayed on public pages and PDFs when checked AND a registration number is provided.</div>
+        </div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">{{ form.vendor_registration_number.label }}</label>{{ form.vendor_registration_number }}{% if form.vendor_registration_number.errors %}<div class="text-danger small">{{ form.vendor_registration_number.errors.0 }}</div>{% endif %}</div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">{{ form.vendor_registration_name.label }}</label>{{ form.vendor_registration_name }}</div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">{{ form.vendor_discom_circle.label }}</label>{{ form.vendor_discom_circle }}</div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">{{ form.vendor_verified_date.label }}</label>{{ form.vendor_verified_date }}</div>
+      </div>
+
+      <hr>
+      <h6 class="fw-bold text-primary mb-3">4. Public Content &amp; Disclaimer</h6>
+      <div class="row g-3">
+        <div class="col-12"><label class="form-label small fw-semibold">{{ form.subtitle.label }}</label>{{ form.subtitle }}</div>
+        <div class="col-12"><label class="form-label small fw-semibold">{{ form.overview.label }}</label>{{ form.overview }}</div>
+        <div class="col-12"><label class="form-label small fw-semibold">{{ form.scheme_details.label }}</label>{{ form.scheme_details }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.eligibility_criteria.label }}</label>{{ form.eligibility_criteria }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.required_documents.label }}</label>{{ form.required_documents }}</div>
+        <div class="col-12"><label class="form-label small fw-semibold">{{ form.disclaimer_text.label }}</label>{{ form.disclaimer_text }}</div>
+      </div>
+
+      <button type="submit" class="btn btn-primary mt-4 px-4">Save Subsidy Settings</button>
+    </form>
+  </div>
+</div>
+
+<!-- Audit Log Table -->
+<div class="dash-card">
+  <div class="dash-card-header"><h6 class="mb-0 fw-bold">Subsidy Settings Audit Log</h6></div>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0 small">
+      <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Summary</th></tr></thead>
+      <tbody>
+        {% for log in audit_logs %}
+        <tr>
+          <td class="text-nowrap text-muted">{{ log.created_at|date:"d M Y H:i" }}</td>
+          <td>{{ log.actor.display_name|default:"System" }}</td>
+          <td><span class="badge bg-light text-dark border">{{ log.get_action_display }}</span></td>
+          <td>
+            <div>{{ log.summary }}</div>
+            {% if log.changes_json %}
+            <div class="text-muted" style="font-size:0.74rem;">
+              {% for k, v in log.changes_json.items %}
+                <code>{{ k }}</code>: "{{ v.old }}" &rarr; "{{ v.new }}"{% if not forloop.last %}; {% endif %}
+              {% endfor %}
+            </div>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center text-muted py-3">No changes logged yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

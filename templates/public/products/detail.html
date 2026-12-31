@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% load solar_tags %}
+{% block title %}{{ product.meta_title|default:product.name }} | {{ site_settings.business_name }}{% endblock %}
+{% if product.meta_description %}{% block meta_description %}{{ product.meta_description }}{% endblock %}{% endif %}
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="mb-2">
+      <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-white-50">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'cms:product_list' %}" class="text-white-50">Products</a></li>
+        <li class="breadcrumb-item active text-white">{{ product.name }}</li>
+      </ol>
+    </nav>
+    <h1>{{ product.name }}</h1>
+    <p>{% if product.brand %}{{ product.brand }}{% endif %}{% if product.model_number %} &bull; Model: {{ product.model_number }}{% endif %}</p>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-6">
+        {% with gallery_images=product.images.all primary=product.primary_image %}
+        <div class="solar-card p-3 mb-3 h-auto" id="productGallery" tabindex="-1">
+          {% if primary %}
+            <div class="product-gallery-stage">
+              {% if gallery_images|length > 1 %}
+              <button type="button" class="product-gallery-nav prev" id="galleryPrevBtn" aria-label="Previous image">
+                <i class="bi bi-chevron-left"></i>
+              </button>
+              {% endif %}
+              <button type="button" class="product-gallery-main-btn" id="galleryZoomBtn" data-bs-toggle="modal" data-bs-target="#productLightboxModal" aria-label="View full-size image">
+                <img src="{{ primary.image.url }}" alt="{{ primary.alt_text|default:product.name }}" id="productMainImage" class="product-gallery-main-img">
+              </button>
+              {% if gallery_images|length > 1 %}
+              <button type="button" class="product-gallery-nav next" id="galleryNextBtn" aria-label="Next image">
+                <i class="bi bi-chevron-right"></i>
+              </button>
+              <span class="product-gallery-badge product-gallery-counter" id="galleryCounter">1 / {{ gallery_images|length }}</span>
+              {% endif %}
+              <span class="product-gallery-badge product-gallery-zoom-hint"><i class="bi bi-zoom-in me-1"></i>Zoom</span>
+            </div>
+          {% else %}
+            <div class="p-5 bg-solar-surface rounded-3 text-center"><i class="bi bi-box-seam text-muted" style="font-size:4rem;"></i></div>
+          {% endif %}
+        </div>
+        {% if gallery_images|length > 1 %}
+        <div class="row g-2" id="productThumbs" role="group" aria-label="Product images">
+          {% for img in gallery_images %}
+          <div class="col-3">
+            <button
+              type="button"
+              class="product-thumb-btn{% if primary and img.pk == primary.pk %} active{% elif not primary and forloop.first %} active{% endif %}"
+              data-img-src="{{ img.image.url }}"
+              data-img-alt="{{ img.alt_text|default:product.name }}"
+              data-img-index="{{ forloop.counter0 }}"
+              aria-label="View image {{ forloop.counter }} of {{ gallery_images|length }}"
+              aria-pressed="{% if primary and img.pk == primary.pk %}true{% elif not primary and forloop.first %}true{% else %}false{% endif %}"
+            >
+              <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}">
+            </button>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if primary %}
+        <div class="modal fade" id="productLightboxModal" tabindex="-1" aria-labelledby="productLightboxTitle" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title fs-6" id="productLightboxTitle">{{ product.name }}</h5>
+                <span class="badge bg-secondary-subtle text-dark ms-2{% if gallery_images|length <= 1 %} d-none{% endif %}" id="lightboxCounter">1 / {{ gallery_images|length }}</span>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body text-center position-relative bg-light p-2 p-md-3">
+                {% if gallery_images|length > 1 %}
+                <button type="button" class="product-gallery-nav prev" id="lightboxPrevBtn" aria-label="Previous image">
+                  <i class="bi bi-chevron-left"></i>
+                </button>
+                {% endif %}
+                <img src="{{ primary.image.url }}" alt="{{ primary.alt_text|default:product.name }}" id="lightboxImage" class="img-fluid rounded" style="max-height:78vh;object-fit:contain;">
+                {% if gallery_images|length > 1 %}
+                <button type="button" class="product-gallery-nav next" id="lightboxNextBtn" aria-label="Next image">
+                  <i class="bi bi-chevron-right"></i>
+                </button>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+        {% endwith %}
+      </div>
+
+      <div class="col-lg-6">
+        <div class="d-flex gap-2 mb-3">
+          {% if product.category %}<span class="badge bg-primary-subtle text-primary">{{ product.category.name }}</span>{% endif %}
+          <span class="badge bg-secondary-subtle text-dark">{{ product.get_availability_display }}</span>
+        </div>
+        <h3 class="text-solar-primary mb-3">
+          {% if product.price %}{{ product.price|inr }} <span class="fs-6 text-muted fw-normal">/ {{ product.unit|default:"unit" }}</span>{% else %}Request Best Price{% endif %}
+        </h3>
+        <p class="text-muted">{{ product.description|default:product.short_description|linebreaksbr }}</p>
+
+        {% if product.warranty_details %}
+        <div class="p-3 bg-solar-surface rounded-3 border mb-3 small">
+          <strong><i class="bi bi-shield-check text-solar-accent me-1"></i>Warranty:</strong> {{ product.warranty_details }}
+        </div>
+        {% endif %}
+
+        {% if product.specs_list %}
+        <h5 class="mt-4 mb-2">Technical Specifications</h5>
+        <table class="table table-sm table-bordered">
+          <tbody>
+            {% for k, v in product.specs_list %}
+            <tr>
+              <th class="bg-light" style="width:42%;">{{ k }}</th>
+              <td>{{ v }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
+
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          {% wa_contextual "Hello, I would like price & availability for "|add:product.name as p_wa %}
+          {% if p_wa %}
+          <a href="{{ p_wa }}" target="_blank" rel="noopener" data-wa-enquiry data-wa-requirement="Solar Panel" data-wa-product-id="{{ product.pk }}" class="btn btn-whatsapp btn-lg">
+            <i class="bi bi-whatsapp me-1"></i>WhatsApp Enquiry
+          </a>
+          {% endif %}
+          {% if modules.quote %}
+          <a href="{% url 'leads:quote' %}" class="btn btn-solar-secondary btn-lg">Request Quote</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const thumbBtns = Array.from(document.querySelectorAll("#productThumbs .product-thumb-btn"));
+  const mainImg = document.getElementById("productMainImage");
+  const lightboxImg = document.getElementById("lightboxImage");
+  const counterEl = document.getElementById("galleryCounter");
+  const lightboxCounterEl = document.getElementById("lightboxCounter");
+  const lightboxModal = document.getElementById("productLightboxModal");
+  const gallery = document.getElementById("productGallery");
+
+  if (!mainImg || thumbBtns.length <= 1) return;
+
+  let currentIndex = Math.max(
+    0,
+    thumbBtns.findIndex((b) => b.classList.contains("active"))
+  );
+
+  function showImage(index) {
+    currentIndex = (index + thumbBtns.length) % thumbBtns.length;
+    const btn = thumbBtns[currentIndex];
+    const src = btn.getAttribute("data-img-src");
+    const alt = btn.getAttribute("data-img-alt") || "";
+
+    mainImg.src = src;
+    mainImg.alt = alt;
+    if (lightboxImg) {
+      lightboxImg.src = src;
+      lightboxImg.alt = alt;
+    }
+
+    const label = `${currentIndex + 1} / ${thumbBtns.length}`;
+    if (counterEl) counterEl.textContent = label;
+    if (lightboxCounterEl) lightboxCounterEl.textContent = label;
+
+    thumbBtns.forEach((b, i) => {
+      const isActive = i === currentIndex;
+      b.classList.toggle("active", isActive);
+      b.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
+  }
+
+  thumbBtns.forEach((btn, idx) => {
+    btn.addEventListener("click", () => showImage(idx));
+  });
+
+  document.getElementById("galleryPrevBtn")?.addEventListener("click", () => showImage(currentIndex - 1));
+  document.getElementById("galleryNextBtn")?.addEventListener("click", () => showImage(currentIndex + 1));
+  document.getElementById("lightboxPrevBtn")?.addEventListener("click", () => showImage(currentIndex - 1));
+  document.getElementById("lightboxNextBtn")?.addEventListener("click", () => showImage(currentIndex + 1));
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const modalOpen = lightboxModal && lightboxModal.classList.contains("show");
+    const galleryFocused = gallery && gallery.contains(document.activeElement);
+    if (!modalOpen && !galleryFocused) return;
+    e.preventDefault();
+    showImage(currentIndex + (e.key === "ArrowRight" ? 1 : -1));
+  });
+});
+</script>
+{% endblock %}

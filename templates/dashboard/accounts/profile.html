@@ -1,0 +1,68 @@
+{% extends "dashboard/base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block page_heading %}My Profile{% endblock %}
+{% block content %}
+<div class="dash-card" style="max-width:720px;">
+  <div class="dash-card-header"><h6 class="mb-0 fw-bold">Update Profile</h6></div>
+  <div class="p-4">
+    <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+      <div class="flex-shrink-0">
+        {% if request.user.avatar %}
+          <img id="avatarPreview" src="{{ request.user.avatar.url }}" alt="{{ request.user.display_name }}" class="rounded-circle border shadow-sm" style="width:84px;height:84px;object-fit:cover;">
+        {% else %}
+          <div id="avatarFallback" class="rounded-circle bg-light border d-flex align-items-center justify-content-center text-muted" style="width:84px;height:84px;font-size:2.4rem;">
+            <i class="bi bi-person"></i>
+          </div>
+          <img id="avatarPreview" src="" alt="Avatar preview" class="rounded-circle border shadow-sm d-none" style="width:84px;height:84px;object-fit:cover;">
+        {% endif %}
+      </div>
+      <div>
+        <h5 class="mb-0 fw-bold">{{ request.user.display_name }}</h5>
+        <div class="small text-muted">{{ request.user.get_role_display }}{% if request.user.designation %} &bull; {{ request.user.designation }}{% endif %}</div>
+        <div class="small text-muted">{{ request.user.email|default:request.user.username }}</div>
+      </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% if form.errors %}
+      <div class="alert alert-danger small">
+        <strong>Could not save profile. Please fix the errors below:</strong>
+        <ul class="mb-0 mt-1">
+          {% for field, errs in form.errors.items %}
+            <li><strong>{{ field|title }}:</strong> {{ errs.0 }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      <div class="row g-3">
+        {% for field in form %}
+        <div class="{% if field.name == 'avatar' %}col-12{% else %}col-md-6{% endif %}">
+          <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="text-danger small">{{ field.errors.0 }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary mt-4 px-4">Save Profile</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  const avatarInput = document.getElementById("id_avatar");
+  const avatarPreview = document.getElementById("avatarPreview");
+  const avatarFallback = document.getElementById("avatarFallback");
+  if (avatarInput && avatarPreview) {
+    avatarInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      avatarPreview.src = url;
+      avatarPreview.classList.remove("d-none");
+      if (avatarFallback) avatarFallback.classList.add("d-none");
+    });
+  }
+</script>
+{% endblock %}

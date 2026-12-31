@@ -1,0 +1,33 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Business Types{% endblock %}
+{% block page_heading %}Dynamic Business Types{% endblock %}
+{% block content %}
+<div class="dash-card">
+  <div class="dash-card-header">
+    <div>
+      <h6 class="mb-0 fw-bold">Configured Business Types</h6>
+      <small class="text-muted">Primary Type: <strong>{{ business.business_type_label }}</strong> (change in Business Settings)</small>
+    </div>
+    <a href="{% url 'dashboard:business_type_create' %}" class="btn btn-sm btn-primary">+ Add Custom Type</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 small">
+      <thead><tr><th>Order</th><th>Name</th><th>Custom</th><th>Active</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>{{ item.display_order }}</td>
+          <td class="fw-semibold">{{ item.name }}{% if business.primary_business_type_id == item.id %} <span class="badge bg-success ms-1">Primary</span>{% endif %}</td>
+          <td>{% if item.is_custom %}Yes{% else %}Built-in{% endif %}</td>
+          <td>{% if item.is_active %}<span class="badge bg-success-subtle text-success">Active</span>{% else %}<span class="badge bg-secondary">Hidden</span>{% endif %}</td>
+          <td>
+            <a href="{% url 'dashboard:business_type_edit' item.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+            <a href="{% url 'dashboard:business_type_delete' item.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

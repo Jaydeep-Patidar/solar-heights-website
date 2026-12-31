@@ -1,0 +1,40 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Activity Logs{% endblock %}
+{% block page_heading %}System Activity Logs{% endblock %}
+{% block content %}
+<div class="dash-card">
+  <div class="dash-card-header">
+    <form method="get" class="d-flex gap-2 flex-wrap">
+      <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search description..." style="width:200px;">
+      <select name="module" class="form-select form-select-sm" style="width:150px;">
+        <option value="">All Modules</option>
+        {% for m in modules %}<option value="{{ m }}" {% if module == m %}selected{% endif %}>{{ m }}</option>{% endfor %}
+      </select>
+      <select name="action" class="form-select form-select-sm" style="width:140px;">
+        <option value="">All Actions</option>
+        {% for k, v in actions %}<option value="{{ k }}" {% if action == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn btn-sm btn-outline-primary">Filter</button>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0 small">
+      <thead><tr><th>Time</th><th>User</th><th>Module</th><th>Action</th><th>Description</th><th>IP</th></tr></thead>
+      <tbody>
+        {% for log in page_obj %}
+        <tr>
+          <td class="text-muted text-nowrap">{{ log.created_at|date:"d M Y H:i" }}</td>
+          <td>{{ log.user.username|default:"System" }}</td>
+          <td><span class="badge bg-light text-dark border">{{ log.module }}</span></td>
+          <td>{{ log.get_action_display }}</td>
+          <td>{{ log.description }}</td>
+          <td class="text-muted">{{ log.ip_address|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No logs recorded.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,186 @@
+{% extends "dashboard/base.html" %}
+{% load solar_tags %}
+{% block title %}Dashboard Overview{% endblock %}
+{% block page_heading %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Leads</div>
+      <div class="kpi-value">{{ total_leads }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card">
+      <div class="kpi-label">New Leads</div>
+      <div class="kpi-value text-primary">{{ new_leads }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card">
+      <div class="kpi-label">Contacted</div>
+      <div class="kpi-value text-info">{{ contacted_leads }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card">
+      <div class="kpi-label">Qualified</div>
+      <div class="kpi-value text-warning">{{ qualified_leads }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card">
+      <div class="kpi-label">Converted</div>
+      <div class="kpi-value text-success">{{ converted_leads }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Quotations</div>
+      <div class="kpi-value">{{ total_quotations }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-label">Draft Quotes</div>
+      <div class="kpi-value text-secondary">{{ draft_quotations }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-label">Sent Quotes</div>
+      <div class="kpi-value text-primary">{{ sent_quotations }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-label">Accepted Quotes</div>
+      <div class="kpi-value text-success">{{ accepted_quotations }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-label">Quote Pipeline Value</div>
+      <div class="kpi-value" style="font-size:1.3rem;">{{ total_quote_value|inr }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  {% if request.user.can_manage_leads %}
+  <div class="col-lg-6">
+    <div class="dash-card h-100">
+      <div class="dash-card-header">
+        <h6 class="mb-0 fw-bold">Recent Leads</h6>
+        <a href="{% url 'dashboard:lead_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 small">
+          <thead><tr><th>Customer</th><th>Phone</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            {% for l in recent_leads %}
+            <tr>
+              <td><a href="{% url 'dashboard:lead_detail' l.pk %}" class="fw-semibold">{{ l.customer_name }}</a></td>
+              <td>{{ l.phone }}</td>
+              <td><span class="badge {{ l.status_badge_class }}">{{ l.get_status_display }}</span></td>
+              <td class="text-muted">{{ l.created_at|date:"d M" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-4">No leads yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="dash-card h-100">
+      <div class="dash-card-header">
+        <h6 class="mb-0 fw-bold">Upcoming Follow-Ups</h6>
+        <span class="badge bg-danger-subtle text-danger">{{ overdue_followups|length }} overdue</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 small">
+          <thead><tr><th>Lead</th><th>Due</th><th>Remarks</th></tr></thead>
+          <tbody>
+            {% for f in overdue_followups %}
+            <tr class="table-danger">
+              <td><a href="{% url 'dashboard:lead_detail' f.lead_id %}" class="fw-semibold">{{ f.lead.customer_name }}</a></td>
+              <td>{{ f.due_date|date:"d M" }}</td>
+              <td>{{ f.remarks|truncatewords:8 }}</td>
+            </tr>
+            {% endfor %}
+            {% for f in upcoming_followups %}
+            <tr>
+              <td><a href="{% url 'dashboard:lead_detail' f.lead_id %}" class="fw-semibold">{{ f.lead.customer_name }}</a></td>
+              <td>{{ f.due_date|date:"d M" }}</td>
+              <td>{{ f.remarks|truncatewords:8 }}</td>
+            </tr>
+            {% empty %}
+              {% if not overdue_followups %}
+              <tr><td colspan="3" class="text-center text-muted py-4">No pending follow-ups.</td></tr>
+              {% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="dash-card h-100">
+      <div class="dash-card-header">
+        <h6 class="mb-0 fw-bold">Recent Quotations</h6>
+        <a href="{% url 'dashboard:quotation_create' %}" class="btn btn-sm btn-primary">+ New Quote</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 small">
+          <thead><tr><th>Number</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for q in recent_quotations %}
+            <tr>
+              <td><a href="{% url 'dashboard:quotation_detail' q.pk %}" class="fw-semibold">{{ q.quotation_number }}</a></td>
+              <td>{{ q.customer_name }}</td>
+              <td>{{ q.grand_total|inr }}</td>
+              <td><span class="badge {{ q.status_badge_class }}">{{ q.get_status_display }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-4">No quotations yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if recent_activities %}
+  <div class="col-lg-6">
+    <div class="dash-card h-100">
+      <div class="dash-card-header">
+        <h6 class="mb-0 fw-bold">Recent Activity</h6>
+        {% if request.user.is_super_admin %}
+        <a href="{% url 'accounts:activity_logs' %}" class="btn btn-sm btn-outline-secondary">All Logs</a>
+        {% endif %}
+      </div>
+      <ul class="list-group list-group-flush small">
+        {% for act in recent_activities %}
+        <li class="list-group-item">
+          <div class="d-flex justify-content-between">
+            <span class="fw-semibold">{{ act.user.display_name|default:"System" }} <span class="badge bg-light text-dark border ms-1">{{ act.module }}</span></span>
+            <span class="text-muted">{{ act.created_at|date:"d M H:i" }}</span>
+          </div>
+          <div class="text-muted">{{ act.description }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Homepage Sections{% endblock %}
+{% block page_heading %}Homepage Section Management{% endblock %}
+{% block content %}
+<div class="dash-card">
+  <div class="dash-card-header"><h6 class="mb-0 fw-bold">Ordered Homepage Sections</h6></div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 small">
+      <thead><tr><th>Order</th><th>Section Key</th><th>Title</th><th>Module</th><th>Visible</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for s in sections %}
+        <tr>
+          <td>{{ s.display_order }}</td>
+          <td><code>{{ s.section_key }}</code></td>
+          <td class="fw-semibold">{{ s.title }}</td>
+          <td>{{ s.related_module_key|default:"-" }}</td>
+          <td>{% if s.is_visible %}<span class="badge bg-success">Visible</span>{% else %}<span class="badge bg-secondary">Hidden</span>{% endif %}</td>
+          <td><a href="{% url 'dashboard:homepage_section_edit' s.pk %}" class="btn btn-sm btn-outline-primary">Edit</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

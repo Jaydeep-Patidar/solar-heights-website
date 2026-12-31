@@ -1,0 +1,96 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Staff Help Guide{% endblock %}
+{% block page_heading %}Staff User Guide &amp; Help{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h5 class="fw-bold mb-1">Staff Operations Manual (Simple Hinglish)</h5>
+    <p class="small text-muted mb-0">Role: <strong>{{ request.user.get_role_display }}</strong> &bull; Sirf aapke role ke allowed actions yahan dikhaye gaye hain.</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    {% if request.user.is_admin_level %}
+    <a href="{% url 'dashboard:help_admin' %}" class="btn btn-sm btn-outline-primary">Admin Complete Guide</a>
+    {% endif %}
+    {% if manual_available %}
+    <a href="{% url 'dashboard:help_manual_pdf' %}" class="btn btn-sm btn-primary">
+      <i class="bi bi-file-earmark-pdf me-1"></i>Download Complete PDF Manual ({{ manual_size_kb }} KB)
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-3">
+    <div class="dash-card p-3 sticky-lg-top" style="top:84px;">
+      <input type="search" id="staffHelpSearch" class="form-control form-control-sm mb-3" placeholder="Search staff guide...">
+      <div class="small fw-bold text-muted text-uppercase mb-2">Topics</div>
+      <nav class="nav flex-column small gap-1">
+        <a class="nav-link py-1 px-0" href="#s-login">1. Login &amp; Profile</a>
+        <a class="nav-link py-1 px-0" href="#s-access">2. Role Permissions</a>
+        <a class="nav-link py-1 px-0" href="#s-leads">3. Lead CRM &amp; WhatsApp Leads</a>
+        <a class="nav-link py-1 px-0" href="#s-quotes">4. Quotations, Payments &amp; Share</a>
+        <a class="nav-link py-1 px-0" href="#s-content">5. Content Manager Tasks</a>
+        <a class="nav-link py-1 px-0" href="#s-errors">6. Troubleshooting</a>
+      </nav>
+    </div>
+  </div>
+  <div class="col-lg-9 d-flex flex-column gap-3" id="staffHelpTopics">
+    <div class="dash-card p-4 help-item" id="s-login">
+      <h6 class="fw-bold">1. Login, Profile Avatar &amp; Logout</h6>
+      <p class="small text-muted mb-0"><code>/accounts/login/</code> se login karein. Top-right dropdown me <strong>My Profile</strong> par apna naam, phone, designation aur circular profile avatar upload kar sakte hain (max 5 MB, JPG/PNG/WEBP/GIF/SVG). Sabhi forms me laal star (<span class="text-danger">*</span>) mandatory fields dikhate hain. Kaam khatam hone par <strong>Logout</strong> zaroor karein.</p>
+    </div>
+    <div class="dash-card p-4 help-item" id="s-access">
+      <h6 class="fw-bold">2. Allowed vs Restricted Actions</h6>
+      <ul class="small text-muted mb-0">
+        <li><strong>Sales Staff:</strong> Sirf <em>apne assigned</em> Leads dekh/update kar sakte hain, Notes &amp; Follow-Ups add kar sakte hain, un Leads se Quotations bana sakte hain, Payments record kar sakte hain, PDF/WhatsApp share kar sakte hain aur CSV export kar sakte hain. <em>Restricted:</em> Doosre staff ke leads, CMS content, Business Settings, Subsidy Slabs, Order Management, Users &amp; Activity Logs.</li>
+        <li><strong>Content Manager:</strong> Homepage Sections, Services, Products, Categories, Projects &amp; Gallery, Testimonials aur FAQs manage kar sakte hain. <em>Restricted:</em> Leads CRM, Quotations, Orders, Subsidy Slabs, Business Settings, Users &amp; Logs.</li>
+      </ul>
+    </div>
+    <div class="dash-card p-4 help-item" id="s-leads">
+      <h6 class="fw-bold">3. Lead Management &amp; Quick WhatsApp Leads (Sales Staff)</h6>
+      <ol class="small text-muted mb-0">
+        <li>Sidebar se <strong>Leads</strong> kholein. Ab aap <strong>Lead ID</strong> (<code>SH-YYYY-XXXXX</code>), naam, phone, city ya requirement se search kar sakte hain.</li>
+        <li><strong>Source Filter</strong> dropdown se <code>Website WhatsApp</code> choose karke sabhi Quick WhatsApp popup enquiries alag dekh sakte hain (green badge ke saath).</li>
+        <li>Lead Detail page par <strong>Lead ID</strong>, <strong>Enquiry Type</strong>, <strong>Interested Service/Product</strong>, clickable <strong>Source Page URL</strong> aur <strong>Page Title</strong> metadata dikhta hai.</li>
+        <li>Direct follow-up ke liye <strong>Call</strong> (<code>tel:</code>) ya <strong>WhatsApp</strong> button click karein (customer number par Lead ID ke saath prefilled message khulta hai).</li>
+        <li>Status (<code>New → Contacted → Qualified → Quotation Sent → Negotiation → Converted / Lost</code>), <strong>Internal Notes</strong> aur <strong>Follow-Ups</strong> update karein; kaam hone par <em>Mark Done</em> dabayein.</li>
+        <li><strong>CSV</strong> export current selected Status &amp; Source filter respect karta hai aur Lead ID + Source Page + Requirement include karta hai.</li>
+      </ol>
+    </div>
+    <div class="dash-card p-4 help-item" id="s-quotes">
+      <h6 class="fw-bold">4. Quotation Creation, Payment History &amp; Share Link</h6>
+      <ol class="small text-muted mb-0">
+        <li>Lead detail page par <strong>CREATE QUOTATION</strong> button click karein &mdash; customer details auto-fill ho jati hain.</li>
+        <li><strong>Add Line Item</strong> se unlimited products/services ya custom items jodein. Qty, Price, Discount (Flat/Percent) aur GST % verify karein.</li>
+        <li>Optional <strong>PM Surya Ghar Subsidy</strong> switch SIRF eligible residential systems ke liye informational note dikhata hai. <strong>Ye kabhi Grand Total, Advance ya Balance se minus nahi hota.</strong></li>
+        <li><strong>Payment History:</strong> Quotation Detail page par <em>Quotation Items</em> ke neeche ab poori <strong>Payment History</strong> table dikhti hai (Date, Method, Reference, Notes, Recorded By, Amount &amp; Total Recorded badge). Right sidebar se naya payment save karein (<span class="text-danger">*</span> mandatory fields). Validation error hone par top alert banner me exact reason dikhta hai.</li>
+        <li><strong>Share WhatsApp &amp; Secure Link:</strong> Clean URL-safe share token (no <code>:</code> chars) generate hota hai aur link alag line par bheja jata hai. <strong>Copy</strong> aur <strong>Open Shared PDF Link</strong> buttons use karein. <em>Note:</em> Local <code>127.0.0.1</code> URLs ko WhatsApp clickable link nahi banata &mdash; live HTTPS domain par deploy hone (ya <em>SEO Settings &gt; Canonical Base URL</em> set karne) par link clickable jayega.</li>
+      </ol>
+    </div>
+    <div class="dash-card p-4 help-item" id="s-content">
+      <h6 class="fw-bold">5. Content Manager Tasks</h6>
+      <p class="small text-muted mb-0">Services/Products/Projects create karne ke baad <strong>Images / Photos</strong> page par multiple images upload karein aur ek ko <em>Primary / Cover</em> mark karein. Product detail page par secondary images clickable gallery + Zoom lightbox me dikhti hain. Service detail page par photo compact 4:3 card me Service Overview ke saath side-by-side dikhti hai. Testimonials tabhi public dikhte hain jab <strong>Approve</strong> toggled ho.</p>
+    </div>
+    <div class="dash-card p-4 help-item" id="s-errors">
+      <h6 class="fw-bold">6. Quick Troubleshooting</h6>
+      <ul class="small text-muted mb-0">
+        <li><strong>403 Access Denied:</strong> Aapka role is page/lead ke liye authorized nahi hai; Admin se permission ya lead assignment check karwayein.</li>
+        <li><strong>WhatsApp share link clickable nahi dikh raha:</strong> Local testing (<code>127.0.0.1</code>) par WhatsApp linkify nahi karta. Live HTTPS domain par deploy hone ya Canonical Base URL set karne ke baad automatically clickable hoga.</li>
+        <li><strong>Payment save error:</strong> Amount positive hona chahiye aur Date &amp; Method select hona zaroori hai.</li>
+        <li><strong>Email failed message:</strong> SMTP details check karwayein; tab tak WhatsApp share ya PDF download use karein.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  const si = document.getElementById("staffHelpSearch");
+  if (si) si.addEventListener("input", () => {
+    const t = si.value.trim().toLowerCase();
+    document.querySelectorAll(".help-item").forEach((el) => {
+      el.style.display = !t || el.innerText.toLowerCase().includes(t) ? "" : "none";
+    });
+  });
+</script>
+{% endblock %}

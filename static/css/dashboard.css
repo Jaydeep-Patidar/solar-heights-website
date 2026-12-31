@@ -1,0 +1,206 @@
+/* =========================================================
+   Solar Business Platform — Admin Dashboard CSS
+   ========================================================= */
+:root {
+  --dash-sidebar-w: 256px;
+  --dash-primary: #0b3d5e;
+  --dash-accent: #f4b400;
+  --dash-bg: #f1f5f9;
+  --dash-border: #e2e8f0;
+}
+
+body.dash-body {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: var(--dash-bg);
+  color: #1f2937;
+  font-size: 0.92rem;
+}
+
+.dash-wrapper {
+  display: flex;
+  min-height: 100vh;
+}
+
+.dash-sidebar {
+  width: var(--dash-sidebar-w);
+  background: var(--dash-primary);
+  color: rgba(255, 255, 255, 0.85);
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 1045;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  transition: transform 0.25s ease;
+}
+body.dash-scroll-locked {
+  overflow: hidden;
+  touch-action: none;
+}
+
+.dash-sidebar-brand {
+  padding: 1.15rem 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.dash-nav-group {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: rgba(255, 255, 255, 0.48);
+  padding: 1rem 1.25rem 0.35rem;
+}
+
+.dash-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 1.25rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-weight: 500;
+  font-size: 0.87rem;
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  transition: all 0.15s ease;
+}
+
+.dash-nav-link:hover {
+  background: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+  border-left-color: rgba(244, 180, 0, 0.55);
+}
+.dash-nav-link.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-weight: 700;
+  border-left: 4px solid var(--dash-accent);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.dash-main {
+  flex: 1;
+  margin-left: var(--dash-sidebar-w);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dash-topbar {
+  background: #ffffff;
+  border-bottom: 1px solid var(--dash-border);
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.dash-content {
+  padding: 1.5rem;
+  flex: 1;
+}
+
+.kpi-card {
+  background: #ffffff;
+  border: 1px solid var(--dash-border);
+  border-radius: 12px;
+  padding: 1.1rem 1.2rem;
+  height: 100%;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+.kpi-card .kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.kpi-card .kpi-value {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--dash-primary);
+  margin-top: 0.2rem;
+}
+
+.dash-card {
+  background: #ffffff;
+  border: 1px solid var(--dash-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+}
+
+.dash-card-header {
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid var(--dash-border);
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+select.form-select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+select.form-select::picker-icon {
+  display: none !important;
+  content: none !important;
+}
+select.form-select::-ms-expand {
+  display: none;
+}
+
+.table > :not(caption) > * > * {
+  padding: 0.7rem 0.85rem;
+  vertical-align: middle;
+}
+
+.img-preview-thumb {
+  max-height: 90px;
+  border-radius: 8px;
+  border: 1px solid var(--dash-border);
+  object-fit: contain;
+  background: #f8fafc;
+  padding: 4px;
+}
+
+.dash-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 1040;
+}
+.dash-overlay.show {
+  display: block;
+}
+
+@media (max-width: 991.98px) {
+  .dash-sidebar {
+    transform: translateX(-100%);
+  }
+  .dash-sidebar.open {
+    transform: translateX(0);
+  }
+  .dash-main {
+    margin-left: 0;
+  }
+  .dash-content {
+    padding: 1rem;
+  }
+}

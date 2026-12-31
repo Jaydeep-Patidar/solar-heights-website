@@ -1,0 +1,264 @@
+{% load static solar_tags %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} | {{ site_settings.business_name|default:"Solar Platform" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/dashboard.css' %}" rel="stylesheet">
+  {% if site_settings %}
+  <style>:root { --dash-primary: {{ site_settings.primary_color|default:"#0B3D5E" }}; --dash-accent: {{ site_settings.secondary_color|default:"#F4B400" }}; }</style>
+  {% endif %}
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="dash-body">
+  <div class="dash-overlay" id="dashOverlay"></div>
+  <div class="dash-wrapper">
+    <aside class="dash-sidebar" id="dashSidebar">
+      <div class="dash-sidebar-brand justify-content-between">
+        <div class="d-flex align-items-center gap-2 min-w-0">
+          <i class="bi bi-sun-fill" style="color:var(--dash-accent);"></i>
+          <span class="text-truncate">{{ site_settings.business_name|default:"Solar Admin" }}</span>
+        </div>
+        <button class="btn btn-sm text-white d-lg-none p-0 ms-2" id="sidebarClose" type="button" aria-label="Close menu">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <nav class="pb-4">
+        {% with url_name=request.resolver_match.url_name %}
+        <div class="dash-nav-group">Main</div>
+        <a href="{% url 'dashboard:home' %}" class="dash-nav-link {% if url_name == 'home' %}active{% endif %}">
+          <i class="bi bi-speedometer2"></i> Overview
+        </a>
+        <a href="{% url 'core:home' %}" target="_blank" class="dash-nav-link">
+          <i class="bi bi-box-arrow-up-right"></i> View Public Website
+        </a>
+
+        {% if request.user.can_manage_leads %}
+        <div class="dash-nav-group">CRM &amp; Sales</div>
+        <a href="{% url 'dashboard:lead_list' %}" class="dash-nav-link {% if url_name == 'lead_list' or url_name == 'lead_create' or url_name == 'lead_detail' or url_name == 'lead_edit' or url_name == 'lead_delete' %}active{% endif %}">
+          <i class="bi bi-people"></i> Leads
+        </a>
+        <a href="{% url 'dashboard:quotation_list' %}" class="dash-nav-link {% if url_name == 'quotation_list' or url_name == 'quotation_create' or url_name == 'quotation_detail' or url_name == 'quotation_edit' %}active{% endif %}">
+          <i class="bi bi-file-earmark-text"></i> Quotations
+        </a>
+        {% if request.user.is_admin_level %}
+        <a href="{% url 'dashboard:order_list' %}" class="dash-nav-link {% if url_name == 'order_list' or url_name == 'order_detail' %}active{% endif %}">
+          <i class="bi bi-bag-check"></i> Sales Orders
+        </a>
+        <a href="{% url 'dashboard:contact_enquiry_list' %}" class="dash-nav-link {% if url_name == 'contact_enquiry_list' %}active{% endif %}">
+          <i class="bi bi-envelope-open"></i> Contact Enquiries
+        </a>
+        <a href="{% url 'dashboard:quotation_template_settings' %}" class="dash-nav-link {% if url_name == 'quotation_template_settings' %}active{% endif %}">
+          <i class="bi bi-file-earmark-richtext"></i> Quote Template
+        </a>
+        {% endif %}
+        {% endif %}
+
+        {% if request.user.can_manage_content %}
+        <div class="dash-nav-group">Website CMS</div>
+        <a href="{% url 'dashboard:homepage_sections' %}" class="dash-nav-link {% if url_name == 'homepage_sections' or url_name == 'homepage_section_edit' %}active{% endif %}">
+          <i class="bi bi-layout-text-window"></i> Homepage Sections
+        </a>
+        <a href="{% url 'dashboard:cms_service_list' %}" class="dash-nav-link {% if url_name == 'cms_service_list' or url_name == 'cms_service_create' or url_name == 'cms_service_edit' or url_name == 'cms_service_delete' or url_name == 'cms_service_cat_list' or url_name == 'cms_service_cat_create' or url_name == 'cms_service_cat_edit' or url_name == 'cms_service_cat_delete' %}active{% endif %}">
+          <i class="bi bi-tools"></i> Services
+        </a>
+        <a href="{% url 'dashboard:cms_product_list' %}" class="dash-nav-link {% if url_name == 'cms_product_list' or url_name == 'cms_product_create' or url_name == 'cms_product_edit' or url_name == 'cms_product_images' or url_name == 'cms_product_delete' %}active{% endif %}">
+          <i class="bi bi-box-seam"></i> Products
+        </a>
+        <a href="{% url 'dashboard:cms_product_cat_list' %}" class="dash-nav-link {% if url_name == 'cms_product_cat_list' or url_name == 'cms_product_cat_create' or url_name == 'cms_product_cat_edit' or url_name == 'cms_product_cat_delete' %}active{% endif %}">
+          <i class="bi bi-tags"></i> Product Categories
+        </a>
+        <a href="{% url 'dashboard:cms_project_list' %}" class="dash-nav-link {% if url_name == 'cms_project_list' or url_name == 'cms_project_create' or url_name == 'cms_project_edit' or url_name == 'cms_project_images' or url_name == 'cms_project_delete' %}active{% endif %}">
+          <i class="bi bi-images"></i> Projects &amp; Gallery
+        </a>
+        <a href="{% url 'dashboard:cms_testimonial_list' %}" class="dash-nav-link {% if url_name == 'cms_testimonial_list' or url_name == 'cms_testimonial_create' or url_name == 'cms_testimonial_edit' or url_name == 'cms_testimonial_delete' %}active{% endif %}">
+          <i class="bi bi-chat-quote"></i> Testimonials
+        </a>
+        <a href="{% url 'dashboard:cms_faq_list' %}" class="dash-nav-link {% if url_name == 'cms_faq_list' or url_name == 'cms_faq_create' or url_name == 'cms_faq_edit' or url_name == 'cms_faq_delete' %}active{% endif %}">
+          <i class="bi bi-question-circle"></i> FAQs
+        </a>
+        {% endif %}
+
+        {% if request.user.is_admin_level %}
+        <div class="dash-nav-group">Configuration</div>
+        <a href="{% url 'dashboard:subsidy_settings' %}" class="dash-nav-link {% if url_name == 'subsidy_settings' %}active{% endif %}">
+          <i class="bi bi-patch-check"></i> PM Surya Ghar Subsidy
+        </a>
+        <a href="{% url 'dashboard:gov_resource_list' %}" class="dash-nav-link {% if url_name == 'gov_resource_list' or url_name == 'gov_resource_create' or url_name == 'gov_resource_edit' or url_name == 'gov_resource_delete' %}active{% endif %}">
+          <i class="bi bi-bank"></i> Government Links
+        </a>
+        <a href="{% url 'dashboard:navigation_list' %}" class="dash-nav-link {% if url_name == 'navigation_list' or url_name == 'navigation_create' or url_name == 'navigation_edit' or url_name == 'navigation_delete' %}active{% endif %}">
+          <i class="bi bi-list-ul"></i> Navigation Menu
+        </a>
+        <a href="{% url 'dashboard:calculator_settings' %}" class="dash-nav-link {% if url_name == 'calculator_settings' %}active{% endif %}">
+          <i class="bi bi-calculator"></i> Calculator Settings
+        </a>
+        <a href="{% url 'dashboard:seo_settings' %}" class="dash-nav-link {% if url_name == 'seo_settings' %}active{% endif %}">
+          <i class="bi bi-search"></i> SEO Settings
+        </a>
+        {% endif %}
+
+        {% if request.user.is_super_admin %}
+        <div class="dash-nav-group">System Admin</div>
+        <a href="{% url 'dashboard:business_settings' %}" class="dash-nav-link {% if url_name == 'business_settings' %}active{% endif %}">
+          <i class="bi bi-building-gear"></i> Business Settings
+        </a>
+        <a href="{% url 'dashboard:branding_settings' %}" class="dash-nav-link {% if url_name == 'branding_settings' %}active{% endif %}">
+          <i class="bi bi-palette"></i> Branding &amp; Colors
+        </a>
+        <a href="{% url 'dashboard:business_type_list' %}" class="dash-nav-link {% if url_name == 'business_type_list' or url_name == 'business_type_create' or url_name == 'business_type_edit' or url_name == 'business_type_delete' %}active{% endif %}">
+          <i class="bi bi-diagram-3"></i> Business Types
+        </a>
+        <a href="{% url 'dashboard:module_list' %}" class="dash-nav-link {% if url_name == 'module_list' or url_name == 'module_edit' %}active{% endif %}">
+          <i class="bi bi-toggles"></i> Modules
+        </a>
+        <a href="{% url 'dashboard:email_settings' %}" class="dash-nav-link {% if url_name == 'email_settings' %}active{% endif %}">
+          <i class="bi bi-envelope-at"></i> Email (SMTP)
+        </a>
+        <a href="{% url 'accounts:user_list' %}" class="dash-nav-link {% if url_name == 'user_list' or url_name == 'user_create' or url_name == 'user_edit' %}active{% endif %}">
+          <i class="bi bi-person-gear"></i> Users &amp; Roles
+        </a>
+        <a href="{% url 'accounts:activity_logs' %}" class="dash-nav-link {% if url_name == 'activity_logs' %}active{% endif %}">
+          <i class="bi bi-clock-history"></i> Activity Logs
+        </a>
+        {% endif %}
+        <div class="dash-nav-group">Help &amp; Manual</div>
+        <a href="{% url 'dashboard:help_staff' %}" class="dash-nav-link {% if url_name == 'help_staff' %}active{% endif %}">
+          <i class="bi bi-life-preserver"></i> Staff User Guide
+        </a>
+        {% if request.user.is_admin_level %}
+        <a href="{% url 'dashboard:help_admin' %}" class="dash-nav-link {% if url_name == 'help_admin' %}active{% endif %}">
+          <i class="bi bi-book"></i> Admin Guide
+        </a>
+        {% endif %}
+        <a href="{% url 'dashboard:help_manual_pdf' %}" class="dash-nav-link">
+          <i class="bi bi-file-earmark-pdf"></i> Download PDF Manual
+        </a>
+        {% endwith %}
+      </nav>
+    </aside>
+
+    <div class="dash-main">
+      <header class="dash-topbar">
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebarToggle" type="button">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <h6 class="mb-0 fw-bold text-dark">{% block page_heading %}Dashboard{% endblock %}</h6>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <span class="badge bg-light text-dark border d-none d-sm-inline">{{ request.user.get_role_display }}</span>
+          <div class="dropdown">
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown">
+              {% if request.user.avatar %}
+                <img src="{{ request.user.avatar.url }}" alt="{{ request.user.display_name }}" class="rounded-circle" style="width:24px;height:24px;object-fit:cover;">
+              {% else %}
+                <i class="bi bi-person-circle"></i>
+              {% endif %}
+              <span>{{ request.user.display_name }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2"></i>My Profile</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{% url 'accounts:logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
+                </form>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <main class="dash-content">
+        {% if messages %}
+          {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+          {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (() => {
+      const sidebar = document.getElementById("dashSidebar");
+      const overlay = document.getElementById("dashOverlay");
+      const toggle = document.getElementById("sidebarToggle");
+      const closeBtn = document.getElementById("sidebarClose");
+      if (!toggle || !sidebar || !overlay) return;
+
+      let locked = false;
+      let savedY = 0;
+
+      const lockScroll = () => {
+        if (locked) return;
+        locked = true;
+        savedY = window.scrollY || 0;
+        document.body.classList.add("dash-scroll-locked");
+        document.body.style.position = "fixed";
+        document.body.style.top = `-${savedY}px`;
+        document.body.style.left = "0";
+        document.body.style.right = "0";
+        document.body.style.width = "100%";
+      };
+
+      const unlockScroll = () => {
+        if (!locked) return;
+        locked = false;
+        document.body.classList.remove("dash-scroll-locked");
+        document.body.style.position = "";
+        document.body.style.top = "";
+        document.body.style.left = "";
+        document.body.style.right = "";
+        document.body.style.width = "";
+        try {
+          window.scrollTo({ top: savedY, behavior: "instant" });
+        } catch (_) {
+          window.scrollTo(0, savedY);
+        }
+      };
+
+      const onKey = (e) => {
+        if (e.key === "Escape" && sidebar.classList.contains("open")) {
+          closeDrawer();
+          toggle.focus();
+        }
+      };
+
+      const openDrawer = () => {
+        sidebar.classList.add("open");
+        overlay.classList.add("show");
+        lockScroll();
+        document.addEventListener("keydown", onKey);
+      };
+
+      const closeDrawer = () => {
+        sidebar.classList.remove("open");
+        overlay.classList.remove("show");
+        document.removeEventListener("keydown", onKey);
+        unlockScroll();
+      };
+
+      toggle.addEventListener("click", () => (sidebar.classList.contains("open") ? closeDrawer() : openDrawer()));
+      overlay.addEventListener("click", closeDrawer);
+      if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
+      window.addEventListener("resize", () => {
+        if (window.innerWidth >= 992 && sidebar.classList.contains("open")) closeDrawer();
+      }, { passive: true });
+    })();
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

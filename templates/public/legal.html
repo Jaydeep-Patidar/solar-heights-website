@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} | {{ site_settings.business_name }}{% endblock %}
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="mb-2">
+      <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-white-50">Home</a></li>
+        <li class="breadcrumb-item active text-white" aria-current="page">{{ page_title }}</li>
+      </ol>
+    </nav>
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+      <div>
+        <h1 class="mb-1">{{ page_title }}</h1>
+        <p>{{ page_subtitle|default:site_settings.business_name }}</p>
+      </div>
+      {% if last_updated %}
+      <span class="legal-updated-badge">
+        <i class="bi bi-calendar3 me-1"></i>Last Updated: {{ last_updated }}
+      </span>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container">
+    <!-- Legal Pages Switcher -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <a href="{% url 'core:privacy' %}" class="btn btn-sm {% if page_type == 'privacy' %}btn-solar-primary{% else %}btn-outline-secondary{% endif %}">
+        <i class="bi bi-shield-lock me-1"></i>Privacy Policy
+      </a>
+      <a href="{% url 'core:terms' %}" class="btn btn-sm {% if page_type == 'terms' %}btn-solar-primary{% else %}btn-outline-secondary{% endif %}">
+        <i class="bi bi-file-earmark-text me-1"></i>Terms &amp; Conditions
+      </a>
+      <a href="{% url 'core:disclaimer' %}" class="btn btn-sm {% if page_type == 'disclaimer' %}btn-solar-primary{% else %}btn-outline-secondary{% endif %}">
+        <i class="bi bi-info-circle me-1"></i>Disclaimer
+      </a>
+    </div>
+
+    <div class="row g-4">
+      {% if legal_toc %}
+      <div class="col-lg-3 d-none d-lg-block">
+        <div class="solar-card p-3 h-auto sticky-lg-top legal-toc-card" style="top:96px;">
+          <div class="text-uppercase fw-bold small text-solar-primary mb-2 pb-2 border-bottom" style="letter-spacing:0.06em;">
+            <i class="bi bi-list-ul me-1"></i>On This Page
+          </div>
+          <nav class="legal-toc" aria-label="Table of contents">
+            {% for item in legal_toc %}
+            <a href="#{{ item.id }}" class="legal-toc-link">{{ item.label }}</a>
+            {% endfor %}
+          </nav>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="{% if legal_toc %}col-lg-9{% else %}col-12{% endif %}">
+        <article class="solar-card p-4 p-md-5 h-auto legal-article">
+          {% if has_content %}
+            {{ legal_html }}
+          {% else %}
+            <p class="text-muted mb-0">Content is being updated by the site administrator.</p>
+          {% endif %}
+
+          <div class="legal-help-box mt-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+              <div>
+                <h6 class="fw-bold text-solar-primary mb-1">Questions about this {{ page_title|lower }}?</h6>
+                <p class="small text-muted mb-0">
+                  {{ site_settings.business_name }}
+                  {% if site_settings.phone_number %} &bull; <a href="tel:{{ site_settings.phone_number }}">{{ site_settings.phone_number }}</a>{% endif %}
+                  {% if site_settings.email %} &bull; <a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a>{% endif %}
+                </p>
+              </div>
+              {% if modules.contact %}
+              <a href="{% url 'leads:contact' %}" class="btn btn-sm btn-solar-primary text-nowrap">
+                <i class="bi bi-envelope me-1"></i>Contact Us
+              </a>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

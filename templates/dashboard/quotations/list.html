@@ -1,0 +1,56 @@
+{% extends "dashboard/base.html" %}
+{% load solar_tags %}
+{% block title %}Quotations{% endblock %}
+{% block page_heading %}Quotation Management System{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-label">Total</div><div class="kpi-value">{{ stats.total }}</div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-label">Draft</div><div class="kpi-value text-secondary">{{ stats.draft }}</div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-label">Sent</div><div class="kpi-value text-primary">{{ stats.sent }}</div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-label">Accepted</div><div class="kpi-value text-success">{{ stats.accepted }}</div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-label">Rejected</div><div class="kpi-value text-danger">{{ stats.rejected }}</div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-label">Total Value</div><div class="kpi-value" style="font-size:1.15rem;">{{ stats.total_value|inr }}</div></div></div>
+</div>
+
+<div class="dash-card">
+  <div class="dash-card-header">
+    <form method="get" class="d-flex gap-2 flex-wrap">
+      <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search quote #, customer, phone..." style="width:220px;">
+      <select name="status" class="form-select form-select-sm" style="width:140px;">
+        <option value="">All Status</option>
+        {% for k, v in statuses %}<option value="{{ k }}" {% if status == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn btn-sm btn-outline-primary">Filter</button>
+    </form>
+    <a href="{% url 'dashboard:quotation_create' %}" class="btn btn-sm btn-primary">+ Create Quotation</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 small">
+      <thead>
+        <tr><th>Quote #</th><th>Customer</th><th>Phone</th><th>Date</th><th>Valid Until</th><th>Capacity</th><th>Total</th><th>Status</th><th>Created By</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for q in page_obj %}
+        <tr>
+          <td><a href="{% url 'dashboard:quotation_detail' q.pk %}" class="fw-bold">{{ q.quotation_number }}</a></td>
+          <td>{{ q.customer_name }}</td>
+          <td>{{ q.phone }}</td>
+          <td>{{ q.quotation_date|date:"d M Y" }}</td>
+          <td>{{ q.validity_date|date:"d M Y" }}</td>
+          <td>{% if q.system_capacity_kw %}{{ q.system_capacity_kw }} kW{% else %}-{% endif %}</td>
+          <td class="fw-semibold">{{ q.grand_total|inr }}</td>
+          <td><span class="badge {{ q.status_badge_class }}">{{ q.get_status_display }}</span></td>
+          <td>{{ q.created_by.display_name|default:"-" }}</td>
+          <td class="text-nowrap">
+            <a href="{% url 'dashboard:quotation_detail' q.pk %}" class="btn btn-sm btn-outline-primary">Open</a>
+            <a href="{% url 'dashboard:quotation_pdf' q.pk %}" target="_blank" class="btn btn-sm btn-outline-dark">PDF</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10" class="text-center text-muted py-4">No quotations created yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

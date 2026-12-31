@@ -1,0 +1,32 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Manage FAQs{% endblock %}
+{% block page_heading %}FAQ Management{% endblock %}
+{% block content %}
+<div class="dash-card">
+  <div class="dash-card-header">
+    <h6 class="mb-0 fw-bold">Frequently Asked Questions</h6>
+    <a href="{% url 'dashboard:cms_faq_create' %}" class="btn btn-sm btn-primary">+ Add FAQ</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 small">
+      <thead><tr><th>Order</th><th>Question</th><th>Category</th><th>Published</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for f in items %}
+        <tr>
+          <td>{{ f.display_order }}</td>
+          <td class="fw-semibold">{{ f.question }}</td>
+          <td>{{ f.category }}</td>
+          <td>{% if f.is_published %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}</td>
+          <td class="text-nowrap">
+            <a href="{% url 'dashboard:cms_faq_edit' f.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+            <a href="{% url 'dashboard:cms_faq_delete' f.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No FAQs added yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
