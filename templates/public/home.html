@@ -113,9 +113,9 @@
           {% endif %}
         </div>
         <div class="col-lg-6 reveal">
-          <div class="solar-card p-2">
+          <div class="solar-card p-2 h-auto">
             {% if site_settings.about_image %}
-              <img src="{{ site_settings.about_image.url }}" alt="{{ site_settings.business_name }}" class="img-fluid rounded-3" style="width:100%;height:340px;object-fit:cover;" loading="lazy">
+              <img src="{{ site_settings.about_image.url }}" alt="{{ site_settings.business_name }}" class="img-fluid rounded-3" style="width:100%;height:auto;max-height:380px;object-fit:contain;display:block;background:#f8fafc;" loading="lazy">
             {% else %}
               <div class="p-5 bg-solar-surface rounded-3 text-center">
                 <i class="bi bi-solar-panel text-solar-primary" style="font-size:3.5rem;"></i>

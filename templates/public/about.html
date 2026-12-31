@@ -23,7 +23,9 @@
       </div>
       <div class="col-lg-6">
         {% if business.about_image %}
-          <img src="{{ business.about_image.url }}" alt="{{ business.business_name }}" class="img-fluid rounded-4 shadow-sm w-100" style="max-height:380px;object-fit:cover;">
+          <div class="solar-card p-2 h-auto">
+            <img src="{{ business.about_image.url }}" alt="{{ business.business_name }}" class="img-fluid rounded-3" style="width:100%;height:auto;max-height:380px;object-fit:contain;display:block;background:#f8fafc;">
+          </div>
         {% else %}
           <div class="solar-card p-5 text-center bg-solar-surface">
             <i class="bi bi-sun-fill text-solar-secondary" style="font-size:3.5rem;"></i>
