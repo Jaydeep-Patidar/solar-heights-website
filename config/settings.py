@@ -134,12 +134,25 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 USE_CLOUDINARY = env_bool("USE_CLOUDINARY", False)
-if USE_CLOUDINARY and os.environ.get("CLOUDINARY_CLOUD_NAME"):
+_cloud_name = os.environ.get("CLOUDINARY_CLOUD_NAME", "").strip()
+_cloud_key = os.environ.get("CLOUDINARY_API_KEY", "").strip()
+_cloud_secret = os.environ.get("CLOUDINARY_API_SECRET", "").strip()
+_cloud_url = os.environ.get("CLOUDINARY_URL", "").strip()
+if _cloud_url and not (_cloud_name and _cloud_key and _cloud_secret):
+    from urllib.parse import urlparse
+
+    _parsed_c = urlparse(_cloud_url)
+    if _parsed_c.scheme == "cloudinary" and _parsed_c.hostname:
+        _cloud_name = _cloud_name or _parsed_c.hostname
+        _cloud_key = _cloud_key or (_parsed_c.username or "")
+        _cloud_secret = _cloud_secret or (_parsed_c.password or "")
+
+if USE_CLOUDINARY and _cloud_name and _cloud_key and _cloud_secret:
     INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
     CLOUDINARY_STORAGE = {
-        "CLOUD_NAME": os.environ.get("CLOUDINARY_CLOUD_NAME", ""),
-        "API_KEY": os.environ.get("CLOUDINARY_API_KEY", ""),
-        "API_SECRET": os.environ.get("CLOUDINARY_API_SECRET", ""),
+        "CLOUD_NAME": _cloud_name,
+        "API_KEY": _cloud_key,
+        "API_SECRET": _cloud_secret,
     }
     STORAGES = {
         "default": {
