@@ -1,5 +1,6 @@
 import base64
 import io
+import logging
 import mimetypes
 import os
 import shutil
@@ -26,6 +27,8 @@ from reportlab.platypus import (
 )
 
 from apps.core.utils import format_inr
+
+logger = logging.getLogger(__name__)
 
 
 _FONTS_REGISTERED = False
@@ -263,7 +266,7 @@ def _render_html_to_pdf_bytes(html_content: str) -> bytes | None:
                 if res.returncode == 0 and pdf_path.exists() and pdf_path.stat().st_size > 1000:
                     return pdf_path.read_bytes()
         except Exception:
-            pass
+            logger.exception("Chromium headless PDF rendering failed; falling back")
 
     try:
         from weasyprint import HTML  # type: ignore
@@ -384,6 +387,13 @@ def _register_devanagari_fonts():
     if _DEVA_FONTS_REGISTERED:
         return
     deva_candidates = [
+        # Bundled inside repo (guaranteed on Render Free Linux + Windows)
+        (
+            str(Path(__file__).resolve().parent.parent.parent / "static" / "fonts" / "NotoSansDevanagari-Regular.ttf"),
+            str(Path(__file__).resolve().parent.parent.parent / "static" / "fonts" / "NotoSansDevanagari-Bold.ttf"),
+            None,
+            None,
+        ),
         # Linux / Render
         ("/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf", "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf", None, None),
         ("/usr/share/fonts/opentype/noto/NotoSansDevanagari-Regular.otf", "/usr/share/fonts/opentype/noto/NotoSansDevanagari-Bold.otf", None, None),
@@ -478,9 +488,25 @@ def _esc(text) -> str:
 def generate_quotation_pdf(quotation) -> bytes:
     """Render a professional multi-page A4 quotation PDF using historical snapshot fields."""
     is_hi = (getattr(quotation, "language", "en") or "en").strip().lower().startswith("hi")
-    # For Hindi quotations, prefer HarfBuzz-shaped HTML->PDF (Chromium/Edge/WeasyPrint)
-    # so Devanagari matras and conjuncts NEVER scramble like ReportLab fallback.
+    # For Hindi quotations:
+    # 1) Prefer pure-Python fpdf2 + uharfbuzz + bundled NotoSansDevanagari TTF
+    #    (works identically on Windows AND Render Free Linux — ZERO boxes / ZERO apt-get!).
+    # 2) Fallback to HTML->PDF (Chromium/Edge/WeasyPrint) if available.
+    # 3) Last-resort fallback to ReportLab with bundled Devanagari TTF.
     if is_hi:
+        try:
+            from .pdf_hindi import render_hindi_quotation_pdf_fpdf
+
+            return render_hindi_quotation_pdf_fpdf(
+                quotation,
+                labels=_PDF_LABELS["hi"],
+                hi_status=_HI_STATUS,
+                hi_category=_HI_CATEGORY,
+                hi_system_type=_HI_SYSTEM_TYPE,
+                hi_scheme_status=_HI_SCHEME_STATUS,
+            )
+        except Exception:
+            logger.exception("fpdf2 Hindi PDF rendering failed for quotation %s; falling back", quotation.quotation_number)
         shaped_bytes = _render_hindi_quotation_pdf_html(quotation)
         if shaped_bytes:
             return shaped_bytes
