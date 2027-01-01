@@ -146,6 +146,32 @@ body.popup-scroll-locked {
 .btn-solar-secondary.nav-cta-active {
   box-shadow: 0 0 0 3px var(--solar-primary);
 }
+.site-navbar .navbar-toggler {
+  padding: 0.32rem 0.48rem;
+  border: 1px solid transparent !important;
+  border-radius: 6px;
+  box-shadow: none !important;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+.site-navbar .navbar-toggler:hover {
+  background-color: var(--solar-surface);
+  border-color: transparent !important;
+}
+.site-navbar .navbar-toggler:focus,
+.site-navbar .navbar-toggler:active,
+.site-navbar .navbar-toggler[aria-expanded="true"] {
+  outline: none;
+  box-shadow: none !important;
+  border-color: rgba(11, 61, 94, 0.38) !important;
+}
+.site-navbar .navbar-toggler:focus-visible {
+  outline: 1px solid rgba(11, 61, 94, 0.45);
+  outline-offset: 2px;
+}
+.site-navbar .navbar-toggler-icon {
+  width: 1.3em;
+  height: 1.3em;
+}
 .navbar-brand {
   flex: 1 1 auto;
   min-width: 0;
