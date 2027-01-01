@@ -30,7 +30,7 @@ def _style(form):
 class ServiceCategoryForm(forms.ModelForm):
     class Meta:
         model = ServiceCategory
-        fields = ["name", "description", "display_order", "is_active"]
+        fields = ["name", "name_hi", "description", "description_hi", "display_order", "is_active"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -41,8 +41,11 @@ class ServiceForm(forms.ModelForm):
     class Meta:
         model = Service
         fields = [
-            "category", "title", "icon_class", "short_description", "description",
-            "key_features", "image", "is_featured", "is_published", "display_order",
+            "category", "title", "title_hi", "icon_class",
+            "short_description", "short_description_hi",
+            "description", "description_hi",
+            "key_features", "key_features_hi",
+            "image", "is_featured", "is_published", "display_order",
             "meta_title", "meta_description",
         ]
 
@@ -54,7 +57,7 @@ class ServiceForm(forms.ModelForm):
 class ProductCategoryForm(forms.ModelForm):
     class Meta:
         model = ProductCategory
-        fields = ["name", "description", "display_order", "is_active"]
+        fields = ["name", "name_hi", "description", "description_hi", "display_order", "is_active"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -65,9 +68,11 @@ class ProductForm(forms.ModelForm):
     class Meta:
         model = Product
         fields = [
-            "category", "name", "brand", "model_number", "short_description", "description",
-            "technical_specifications", "warranty_details", "price", "unit",
-            "default_gst_rate", "availability", "is_featured", "is_published",
+            "category", "name", "name_hi", "brand", "model_number",
+            "short_description", "short_description_hi",
+            "description", "description_hi",
+            "technical_specifications", "warranty_details", "warranty_details_hi",
+            "price", "unit", "default_gst_rate", "availability", "is_featured", "is_published",
             "display_order", "meta_title", "meta_description",
         ]
 
@@ -90,9 +95,9 @@ class ProjectForm(forms.ModelForm):
     class Meta:
         model = Project
         fields = [
-            "title", "location", "system_capacity_kw", "project_category",
-            "installation_type", "description", "completion_date",
-            "is_featured", "is_published", "display_order",
+            "title", "title_hi", "location", "location_hi", "system_capacity_kw",
+            "project_category", "installation_type", "description", "description_hi",
+            "completion_date", "is_featured", "is_published", "display_order",
         ]
         widgets = {
             "completion_date": forms.DateInput(attrs={"type": "date", "class": "form-control"}),
@@ -117,8 +122,8 @@ class TestimonialForm(forms.ModelForm):
     class Meta:
         model = Testimonial
         fields = [
-            "customer_name", "location", "customer_type", "rating",
-            "message", "is_approved", "is_featured", "display_order",
+            "customer_name", "location", "customer_type", "customer_type_hi",
+            "rating", "message", "message_hi", "is_approved", "is_featured", "display_order",
         ]
 
     def __init__(self, *args, **kwargs):
@@ -129,7 +134,7 @@ class TestimonialForm(forms.ModelForm):
 class FAQForm(forms.ModelForm):
     class Meta:
         model = FAQ
-        fields = ["question", "answer", "category", "is_published", "display_order"]
+        fields = ["question", "question_hi", "answer", "answer_hi", "category", "is_published", "display_order"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

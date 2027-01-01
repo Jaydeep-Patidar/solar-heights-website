@@ -1,15 +1,148 @@
 {% extends "base.html" %}
-{% block title %}Help &amp; Customer User Guide | {{ site_settings.business_name }}{% endblock %}
+{% load solar_tags %}
+{% block title %}{% tr "help_title" %} | {{ site_settings.business_name }}{% endblock %}
 {% block content %}
 <section class="page-banner">
   <div class="container">
-    <h1>Help &amp; Customer User Guide</h1>
-    <p>{{ site_settings.business_name }} website ko aasani se use karne ki poori jankari (Simple Hinglish Guide).</p>
+    <h1>{% tr "help_title" %}</h1>
+    <p>{% tr "help_sub" %}</p>
   </div>
 </section>
 
 <section class="section-pad">
   <div class="container">
+    {% if is_hi %}
+    <div class="row g-4">
+      <div class="col-lg-3">
+        <div class="solar-card p-3 h-auto sticky-lg-top" style="top:96px;">
+          <label class="form-label small fw-bold" for="helpSearch">सहायता विषय खोजें</label>
+          <input type="search" id="helpSearch" class="form-control form-control-sm mb-3" placeholder="जैसे: व्हाट्सएप, कैलकुलेटर, सब्सिडी...">
+          <div class="small fw-bold text-uppercase text-muted mb-2">विषय सूची</div>
+          <nav class="nav flex-column small gap-1" id="helpToc">
+            <a class="nav-link py-1 px-2 text-solar-primary" href="#home-about">1. होम एवं हमारे बारे में</a>
+            {% if modules.services %}<a class="nav-link py-1 px-2 text-solar-primary" href="#services">2. सेवाएँ</a>{% endif %}
+            {% if modules.products %}<a class="nav-link py-1 px-2 text-solar-primary" href="#products">3. उत्पाद सूची एवं गैलरी</a>{% endif %}
+            {% if modules.projects %}<a class="nav-link py-1 px-2 text-solar-primary" href="#projects">4. पूर्ण प्रोजेक्ट्स</a>{% endif %}
+            {% if modules.calculator %}<a class="nav-link py-1 px-2 text-solar-primary" href="#calculator">5. सोलर कैलकुलेटर</a>{% endif %}
+            {% if modules.subsidy %}<a class="nav-link py-1 px-2 text-solar-primary" href="#subsidy">6. पीएम सूर्य घर सब्सिडी</a>{% endif %}
+            {% if modules.quote %}<a class="nav-link py-1 px-2 text-solar-primary" href="#quote">7. कोटेशन फॉर्म</a>{% endif %}
+            <a class="nav-link py-1 px-2 text-solar-primary" href="#whatsapp">8. त्वरित व्हाट्सएप पूछताछ</a>
+            {% if modules.contact %}<a class="nav-link py-1 px-2 text-solar-primary" href="#contact">9. संपर्क एवं मैप</a>{% endif %}
+            <a class="nav-link py-1 px-2 text-solar-primary" href="#legal">10. कानूनी नीतियाँ</a>
+            <a class="nav-link py-1 px-2 text-solar-primary" href="#troubleshooting">11. सामान्य समस्याएँ</a>
+          </nav>
+        </div>
+      </div>
+
+      <div class="col-lg-9 d-flex flex-column gap-4" id="helpTopics">
+        <div class="solar-card p-4 h-auto help-topic" id="home-about">
+          <h4 class="mb-2">1. होम एवं हमारे बारे में</h4>
+          <p class="text-muted small mb-2"><strong>क्या जानकारी मिलती है:</strong> होम पेज पर कंपनी का परिचय, घरेलू/व्यावसायिक/औद्योगिक सोलर समाधान, प्रमुख सेवाएँ, उत्पाद, पूर्ण प्रोजेक्ट्स, ग्राहक अनुभव, प्रश्नोत्तर और सरकारी सब्सिडी की जानकारी उपलब्ध है। "हमारे बारे में" पेज पर मिशन, विज़न, मूल्य और सेवा क्षेत्र की जानकारी देख सकते हैं।</p>
+          <p class="small mb-0"><strong>भाषा बदलें:</strong> ऊपर दिए गए <strong>EN | हिंदी</strong> बटन से आप किसी भी समय उसी पेज पर रहते हुए अंग्रेज़ी या हिंदी भाषा चुन सकते हैं।</p>
+        </div>
+
+        {% if modules.services %}
+        <div class="solar-card p-4 h-auto help-topic" id="services">
+          <h4 class="mb-2">2. हमारी सेवाएँ</h4>
+          <p class="text-muted small mb-2">यहाँ सभी सोलर सेवाएँ श्रेणी के अनुसार उपलब्ध हैं — घरेलू, व्यावसायिक, औद्योगिक, ऑन-ग्रिड, ऑफ-ग्रिड, हाइब्रिड, मेंटेनेंस, परामर्श और अपग्रेड।</p>
+          <ol class="small text-muted mb-2">
+            <li>ऊपर श्रेणी बटन से फ़िल्टर करें।</li>
+            <li><strong>विवरण देखें</strong> पर क्लिक करके पूरी जानकारी और मुख्य विशेषताएँ देखें।</li>
+            <li>सीधे <strong>कोटेशन लें</strong>, <strong>व्हाट्सएप पूछताछ</strong> या <strong>कॉल करें</strong>।</li>
+          </ol>
+          <a href="{% lurl 'cms:service_list' %}" class="btn btn-sm btn-outline-primary">सेवाएँ पेज खोलें</a>
+        </div>
+        {% endif %}
+
+        {% if modules.products %}
+        <div class="solar-card p-4 h-auto help-topic" id="products">
+          <h4 class="mb-2">3. उत्पाद सूची एवं इमेज गैलरी</h4>
+          <p class="text-muted small mb-2">सोलर पैनल, इन्वर्टर, बैटरी, माउंटिंग स्ट्रक्चर, केबल और एक्सेसरीज़ खोजें एवं श्रेणी के अनुसार फ़िल्टर करें।</p>
+          <ol class="small text-muted mb-2">
+            <li>नाम, ब्रांड या मॉडल से खोजें।</li>
+            <li><strong>विवरण देखें</strong> में तकनीकी विनिर्देश, वारंटी और उपलब्धता देखें।</li>
+            <li>थंबनेल पर क्लिक करके अतिरिक्त फ़ोटो देखें और बड़ी फ़ोटो पर क्लिक करके <strong>ज़ूम</strong> करें।</li>
+          </ol>
+          <a href="{% lurl 'cms:product_list' %}" class="btn btn-sm btn-outline-primary">उत्पाद पेज खोलें</a>
+        </div>
+        {% endif %}
+
+        {% if modules.projects %}
+        <div class="solar-card p-4 h-auto help-topic" id="projects">
+          <h4 class="mb-2">4. पूर्ण सोलर प्रोजेक्ट्स</h4>
+          <p class="text-muted small mb-2">हमारे द्वारा पूर्ण किए गए घरेलू, व्यावसायिक, औद्योगिक और कृषि प्रोजेक्ट्स की क्षमता (kW), स्थान और फ़ोटो देखें।</p>
+          <a href="{% lurl 'cms:project_list' %}" class="btn btn-sm btn-outline-primary">प्रोजेक्ट्स पेज खोलें</a>
+        </div>
+        {% endif %}
+
+        {% if modules.calculator %}
+        <div class="solar-card p-4 h-auto help-topic" id="calculator">
+          <h4 class="mb-2">5. सोलर बचत कैलकुलेटर</h4>
+          <ol class="small text-muted mb-2">
+            <li>मासिक बिजली बिल (₹) <strong>या</strong> मासिक खपत (यूनिट/kWh) में से कोई एक दर्ज करें।</li>
+            <li>बिजली दर, ग्राहक श्रेणी और सोलर सिस्टम प्रकार चुनें।</li>
+            <li><strong>सोलर अनुमान निकालें</strong> पर क्लिक करके क्षमता, पैनल संख्या, अनुमानित लागत, बचत और वापसी अवधि देखें।</li>
+          </ol>
+          <div class="alert alert-warning small mb-2"><strong>नोट:</strong> सभी आँकड़े केवल अनुमान हैं; वास्तविक बचत साइट की स्थिति और बिजली दर पर निर्भर करती है।</div>
+          <a href="{% lurl 'calculator:index' %}" class="btn btn-sm btn-outline-primary">सोलर कैलकुलेटर खोलें</a>
+        </div>
+        {% endif %}
+
+        {% if modules.subsidy %}
+        <div class="solar-card p-4 h-auto help-topic" id="subsidy">
+          <h4 class="mb-2">6. पीएम सूर्य घर सब्सिडी एवं आधिकारिक पोर्टल</h4>
+          <p class="text-muted small mb-2">यहाँ घरेलू सब्सिडी स्लैब, पात्रता नियम और भारत सरकार के आधिकारिक पोर्टल (PM Surya Ghar, MNRE, PIB, MyScheme, UMANG) दिए गए हैं।</p>
+          <div class="alert alert-danger small mb-2"><strong>सुरक्षा चेतावनी:</strong> किसी को भी सरकारी पोर्टल का पासवर्ड, OTP या लॉगिन जानकारी कभी न दें। हमेशा आधिकारिक <code>.gov.in</code> वेबसाइट पर ही लॉगिन करें।</div>
+          <a href="{% lurl 'core:subsidy' %}" class="btn btn-sm btn-outline-primary">सब्सिडी पेज खोलें</a>
+        </div>
+        {% endif %}
+
+        {% if modules.quote %}
+        <div class="solar-card p-4 h-auto help-topic" id="quote">
+          <h4 class="mb-2">7. कोटेशन अनुरोध फॉर्म</h4>
+          <p class="small text-muted mb-2">लाल तारे (<span class="text-danger">*</span>) वाले अनिवार्य फ़ील्ड (पूरा नाम और मोबाइल नंबर) भरकर सबमिट करें। आपकी पूछताछ एक विशिष्ट Lead ID (<code>SH-YYYY-XXXXX</code>) के साथ सुरक्षित सेव हो जाती है।</p>
+          <a href="{% lurl 'leads:quote' %}" class="btn btn-sm btn-solar-secondary">कोटेशन फॉर्म खोलें</a>
+        </div>
+        {% endif %}
+
+        <div class="solar-card p-4 h-auto help-topic" id="whatsapp">
+          <h4 class="mb-2">8. त्वरित व्हाट्सएप पूछताछ</h4>
+          <ol class="small text-muted mb-2">
+            <li>किसी भी <strong>व्हाट्सएप</strong> बटन पर क्लिक करें।</li>
+            <li>अपना नाम और 10 अंकों का मोबाइल नंबर दर्ज करें (आवश्यकता चुनना वैकल्पिक है)।</li>
+            <li><strong>व्हाट्सएप पर आगे बढ़ें</strong> पर क्लिक करें — आपकी पूछताछ पहले डेटाबेस में सेव होती है, फिर तैयार संदेश के साथ व्हाट्सएप खुलता है।</li>
+          </ol>
+          <div class="alert alert-light border small mb-0"><i class="bi bi-info-circle me-1"></i>व्हाट्सएप खुलने के बाद संदेश भेजने के लिए <strong>Send</strong> बटन दबाएँ।</div>
+        </div>
+
+        {% if modules.contact %}
+        <div class="solar-card p-4 h-auto help-topic" id="contact">
+          <h4 class="mb-2">9. संपर्क करें एवं मैप</h4>
+          <p class="text-muted small mb-2">हमारा पता, फ़ोन, ईमेल, कार्य समय, Google मैप और सीधा संदेश फॉर्म यहाँ उपलब्ध है।</p>
+          <a href="{% lurl 'leads:contact' %}" class="btn btn-sm btn-outline-primary">संपर्क पेज खोलें</a>
+        </div>
+        {% endif %}
+
+        <div class="solar-card p-4 h-auto help-topic" id="legal">
+          <h4 class="mb-2">10. कानूनी एवं नीतियाँ</h4>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{% lurl 'core:privacy' %}" class="btn btn-sm btn-outline-secondary">{% tr "nav_privacy" %}</a>
+            <a href="{% lurl 'core:terms' %}" class="btn btn-sm btn-outline-secondary">{% tr "nav_terms" %}</a>
+            <a href="{% lurl 'core:disclaimer' %}" class="btn btn-sm btn-outline-secondary">{% tr "nav_disclaimer" %}</a>
+          </div>
+        </div>
+
+        <div class="solar-card p-4 h-auto help-topic" id="troubleshooting">
+          <h4 class="mb-2">11. सामान्य समस्याएँ एवं समाधान</h4>
+          <ul class="small text-muted mb-0 d-grid gap-2">
+            <li><strong>फॉर्म या व्हाट्सएप पॉपअप सबमिट नहीं हो रहा:</strong> जाँच लें कि नाम और सही 10 अंकों का भारतीय मोबाइल नंबर भरा गया है।</li>
+            <li><strong>कैलकुलेटर त्रुटि:</strong> मासिक बिजली बिल या मासिक यूनिट में से कम से कम एक सही संख्या दर्ज करें।</li>
+            <li><strong>व्हाट्सएप अपने आप नहीं खुला:</strong> सफलता संदेश में <strong>अभी व्हाट्सएप खोलें</strong> बटन दबाएँ।</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    {% else %}
     <div class="row g-4">
       <div class="col-lg-3">
         <div class="solar-card p-3 h-auto sticky-lg-top" style="top:96px;">
@@ -35,124 +168,113 @@
       <div class="col-lg-9 d-flex flex-column gap-4" id="helpTopics">
         <div class="solar-card p-4 h-auto help-topic" id="home-about">
           <h4 class="mb-2">1. Home &amp; About Us</h4>
-          <p class="text-muted small mb-2"><strong>Kya hai:</strong> Home page par company ka introduction, uncropped hero banner, Residential / Commercial / Industrial solar options, featured services, products, completed projects, FAQs aur subsidy jankari milti hai. About Us page par mission, vision, values aur service area ki detail hoti hai.</p>
-          <p class="small mb-0"><strong>Navigation:</strong> Desktop par top menu ek row me dikhta hai. Mobile/tablet par right-side menu icon (hamburger) press karein &mdash; current selected page highlighted rahega aur menu open hone par background page scroll lock rehta hai.</p>
+          <p class="text-muted small mb-2"><strong>What it is:</strong> Home showcases the company introduction, Residential / Commercial / Industrial solar options, featured services, products, completed projects, FAQs, and subsidy information. About Us shares mission, vision, values, and service coverage.</p>
+          <p class="small mb-0"><strong>Language switcher:</strong> Use the <strong>EN | हिंदी</strong> pill in the header to switch between English and Hindi while staying on the same page.</p>
         </div>
 
         {% if modules.services %}
         <div class="solar-card p-4 h-auto help-topic" id="services">
           <h4 class="mb-2">2. Services</h4>
-          <p class="text-muted small mb-2">Yahan company ki sabhi solar services (Residential, Commercial, Industrial, On-Grid, Off-Grid, Hybrid, Maintenance, Consultation, Upgrades) category ke hisaab se milti hain.</p>
+          <p class="text-muted small mb-2">Browse all solar services (Residential, Commercial, Industrial, On-Grid, Off-Grid, Hybrid, Maintenance, Consultation, Upgrades) by category.</p>
           <ol class="small text-muted mb-2">
-            <li>Top category buttons se filter karein.</li>
-            <li>Kisi service par <strong>View Details</strong> click karke compact photo, Service Overview aur 2-column <strong>Key Highlights</strong> dekhein.</li>
-            <li>Equal-height CTA buttons se seedha <strong>Get a Quote</strong>, <strong>WhatsApp Enquiry</strong> (Quick popup) ya <strong>Call</strong> karein.</li>
+            <li>Filter using the category buttons at the top.</li>
+            <li>Click <strong>View Details</strong> to see the overview and Key Highlights.</li>
+            <li>Use <strong>Get a Quote</strong>, <strong>WhatsApp Enquiry</strong>, or <strong>Call</strong> to reach our team.</li>
           </ol>
-          <a href="{% url 'cms:service_list' %}" class="btn btn-sm btn-outline-primary">Open Services Page</a>
+          <a href="{% lurl 'cms:service_list' %}" class="btn btn-sm btn-outline-primary">Open Services Page</a>
         </div>
         {% endif %}
 
         {% if modules.products %}
         <div class="solar-card p-4 h-auto help-topic" id="products">
           <h4 class="mb-2">3. Products Catalog &amp; Interactive Image Gallery</h4>
-          <p class="text-muted small mb-2">Solar Panels, Inverters, Batteries, Mounting Structures, Cables aur Accessories search &amp; filter kar sakte hain.</p>
+          <p class="text-muted small mb-2">Search and filter Solar Panels, Inverters, Batteries, Mounting Structures, Cables, and Accessories.</p>
           <ol class="small text-muted mb-2">
-            <li>Search box me product name, brand ya model type karein aur Category filter lagayein.</li>
-            <li><strong>View Details</strong> me specifications, warranty, availability aur price (ya *Request Best Price*) dekhein.</li>
-            <li><strong>Secondary Images &amp; Zoom:</strong> Kisi bhi thumbnail par click karke main image badlein, <strong>Prev / Next</strong> arrows (ya keyboard <code>&larr;</code> / <code>&rarr;</code>) use karein, aur image par click karke full-size <strong>Zoom</strong> lightbox kholein.</li>
-            <li><strong>WhatsApp Enquiry</strong> click karne par requirement automatically <em>Solar Panel</em> select ho kar popup khulta hai.</li>
+            <li>Search by name, brand, or model and filter by category.</li>
+            <li>Click <strong>View Details</strong> for specifications, warranty, availability, and price (or <em>Request Best Price</em>).</li>
+            <li>Click thumbnails or use Prev/Next arrows and click the main image to open the <strong>Zoom</strong> lightbox.</li>
           </ol>
-          <a href="{% url 'cms:product_list' %}" class="btn btn-sm btn-outline-primary">Open Products Page</a>
+          <a href="{% lurl 'cms:product_list' %}" class="btn btn-sm btn-outline-primary">Open Products Page</a>
         </div>
         {% endif %}
 
         {% if modules.projects %}
         <div class="solar-card p-4 h-auto help-topic" id="projects">
           <h4 class="mb-2">4. Projects &amp; Gallery</h4>
-          <p class="text-muted small mb-2">Completed installations ko Residential, Commercial, Industrial ya Agricultural categories me filter karke dekhein. Har project detail page par capacity (kW), location, installation type, photos aur <strong>Enquire About Similar System</strong> WhatsApp button hota hai.</p>
-          <a href="{% url 'cms:project_list' %}" class="btn btn-sm btn-outline-primary">Open Projects Page</a>
+          <p class="text-muted small mb-2">Filter completed installations by Residential, Commercial, Industrial, or Agricultural categories and open each project for capacity (kW), location, installation type, photos, and quick WhatsApp enquiry.</p>
+          <a href="{% lurl 'cms:project_list' %}" class="btn btn-sm btn-outline-primary">Open Projects Page</a>
         </div>
         {% endif %}
 
         {% if modules.calculator %}
         <div class="solar-card p-4 h-auto help-topic" id="calculator">
           <h4 class="mb-2">5. Solar Savings Calculator</h4>
-          <p class="text-muted small mb-2">Isse aap apna estimated solar system size (kW), panels count, monthly generation, cost, savings aur payback period calculate kar sakte hain. Sabhi result cards mobile aur desktop dono par cleanly fit hote hain.</p>
           <ol class="small text-muted mb-2">
-            <li><strong>Monthly Electricity Bill (₹)</strong> <em>ya</em> <strong>Monthly Consumption (Units/kWh)</strong> me se koi ek dalein.</li>
-            <li><strong>Electricity Tariff (₹/kWh)</strong> check/update karein.</li>
-            <li><strong>Customer Category</strong> (Residential / Commercial / Industrial) aur <strong>System Type</strong> (On-Grid / Off-Grid / Hybrid) chunein.</li>
-            <li><strong>Calculate Solar Estimate</strong> click karein. Result ke baad <strong>Get Official Quotation</strong> aapka data quote form me auto-fill karta hai, aur <strong>Discuss on WhatsApp</strong> Quick Enquiry popup kholta hai.</li>
+            <li>Enter either your <strong>Monthly Electricity Bill (₹)</strong> or <strong>Monthly Consumption (Units/kWh)</strong>.</li>
+            <li>Confirm tariff, customer category, and system type.</li>
+            <li>Click <strong>Calculate Solar Estimate</strong> to view recommended capacity, panels, cost, savings, payback, and separate optional subsidy info.</li>
           </ol>
-          <div class="alert alert-warning small mb-2"><strong>Dhyan dein:</strong> Sabhi figures estimates hain; actual savings roof direction, shading, tariff aur site conditions par depend karte hain.</div>
-          <a href="{% url 'calculator:index' %}" class="btn btn-sm btn-outline-primary">Open Solar Calculator</a>
+          <div class="alert alert-warning small mb-2"><strong>Note:</strong> All figures are estimates only and depend on roof direction, shading, tariff, and actual site conditions.</div>
+          <a href="{% lurl 'calculator:index' %}" class="btn btn-sm btn-outline-primary">Open Solar Calculator</a>
         </div>
         {% endif %}
 
         {% if modules.subsidy %}
         <div class="solar-card p-4 h-auto help-topic" id="subsidy">
           <h4 class="mb-2">6. PM Surya Ghar Subsidy &amp; Official Links</h4>
-          <p class="text-muted small mb-2">Is page par configured residential CFA slabs, scheme status, last verified date, eligibility aur <strong>Official Government of India Portals</strong> (PM Surya Ghar, MNRE, PIB, MyScheme, UMANG) diye gaye hain.</p>
-          <div class="alert alert-danger small mb-2">
-            <strong>Safety Warning:</strong> Kisi ko bhi apna government portal <strong>password, OTP ya login credentials kabhi na dein</strong>. Hamesha official <code>.gov.in</code> portals par hi directly login karein. Subsidy approval aur amount government rules ke under hota hai &mdash; guarantee nahi hota.
-          </div>
-          <a href="{% url 'core:subsidy' %}" class="btn btn-sm btn-outline-primary">Open Subsidy Page</a>
+          <p class="text-muted small mb-2">Review configured residential CFA slabs, scheme status, last verified date, eligibility criteria, and official Government of India portals (PM Surya Ghar, MNRE, PIB, MyScheme, UMANG).</p>
+          <div class="alert alert-danger small mb-2"><strong>Safety Warning:</strong> Never share government portal passwords, OTPs, or login credentials with anyone. Always log in directly on official <code>.gov.in</code> portals.</div>
+          <a href="{% lurl 'core:subsidy' %}" class="btn btn-sm btn-outline-primary">Open Subsidy Page</a>
         </div>
         {% endif %}
 
         {% if modules.quote %}
         <div class="solar-card p-4 h-auto help-topic" id="quote">
           <h4 class="mb-2">7. Get a Quote Form</h4>
-          <ol class="small text-muted mb-2">
-            <li>Laal star (<span class="text-danger">*</span>) wale mandatory fields &mdash; <strong>Full Name <span class="text-danger">*</span></strong> aur <strong>Mobile / WhatsApp Number <span class="text-danger">*</span></strong> &mdash; zaroor bharein.</li>
-            <li>Optional fields jaise Email, City, Monthly Bill, Monthly Usage, Required Capacity aur Address se hamari team accurate quotation bana paati hai.</li>
-            <li><strong>Submit Quotation Request</strong> click karein &mdash; confirmation dikhte hi request unique Lead ID (<code>SH-YYYY-XXXXX</code>) ke saath save ho jati hai.</li>
-          </ol>
-          <a href="{% url 'leads:quote' %}" class="btn btn-sm btn-solar-secondary">Open Get a Quote</a>
+          <p class="small text-muted mb-2">Complete the required fields marked with a red asterisk (<span class="text-danger">*</span>) and optionally add your bill/usage details so our team can prepare an accurate proposal. Each request is saved with a unique Lead ID (<code>SH-YYYY-XXXXX</code>).</p>
+          <a href="{% lurl 'leads:quote' %}" class="btn btn-sm btn-solar-secondary">Open Get a Quote</a>
         </div>
         {% endif %}
 
         <div class="solar-card p-4 h-auto help-topic" id="whatsapp">
           <h4 class="mb-2">8. Quick WhatsApp Enquiry Popup</h4>
-          <p class="text-muted small mb-2">Website par kisi bhi <strong>WhatsApp</strong> button (Header, Footer, Floating green button, Home, Services, Products, Projects, Calculator, Contact, Quote) ko click karne par chhota <strong>Quick WhatsApp Enquiry</strong> popup khulta hai:</p>
           <ol class="small text-muted mb-2">
-            <li><strong>Customer Name <span class="text-danger">*</span></strong> enter karein.</li>
-            <li><strong>Mobile Number <span class="text-danger">*</span></strong> (valid 10-digit Indian mobile number, e.g. <code>9876543210</code>) enter karein.</li>
-            <li><strong>Requirement (Optional)</strong> dropdown se choose karein (<code>Residential Solar</code>, <code>Commercial Solar</code>, <code>Industrial Solar</code>, <code>Solar Panel</code>, <code>Solar Installation</code>, <code>Solar Maintenance</code>, <code>Solar Calculator Enquiry</code>, <code>Other</code>) &mdash; service/product/calculator pages par yeh automatically pre-select hota hai.</li>
-            <li><strong>Continue to WhatsApp</strong> click karein: pehle enquiry database me ek unique <strong>Lead ID</strong> (<code>SH-YYYY-XXXXX</code>) ke saath save hoti hai, phir pre-filled WhatsApp message ke saath chat khulti hai.</li>
+            <li>Click any <strong>WhatsApp</strong> button on the website.</li>
+            <li>Enter your <strong>Customer Name <span class="text-danger">*</span></strong> and valid 10-digit <strong>Mobile Number <span class="text-danger">*</span></strong> (Requirement is optional).</li>
+            <li>Click <strong>Continue to WhatsApp</strong> — your enquiry is saved with a unique Lead ID before WhatsApp opens with a prefilled message.</li>
           </ol>
-          <div class="alert alert-light border small mb-0"><i class="bi bi-info-circle me-1"></i>WhatsApp khulne ke baad message bhejne ke liye WhatsApp app me <strong>Send</strong> zaroor dabayein. Agar popup blocker auto-open rok de, to <strong>Open WhatsApp Now</strong> button click karein.</div>
+          <div class="alert alert-light border small mb-0"><i class="bi bi-info-circle me-1"></i>Tap <strong>Send</strong> inside WhatsApp to deliver your message.</div>
         </div>
 
         {% if modules.contact %}
         <div class="solar-card p-4 h-auto help-topic" id="contact">
           <h4 class="mb-2">9. Contact Us &amp; Location Map</h4>
-          <p class="text-muted small mb-2">Contact page par business address, clickable phone/email, business hours, <strong>Google Maps</strong> location card (plus <strong>Open Map</strong> link), direct Contact message form (<span class="text-danger">*</span> mandatory fields), aur WhatsApp button milta hai.</p>
-          <a href="{% url 'leads:contact' %}" class="btn btn-sm btn-outline-primary">Open Contact Page</a>
+          <p class="text-muted small mb-2">Find our business address, clickable phone/email, business hours, Google Maps location card, direct Contact form, and WhatsApp button.</p>
+          <a href="{% lurl 'leads:contact' %}" class="btn btn-sm btn-outline-primary">Open Contact Page</a>
         </div>
         {% endif %}
 
         <div class="solar-card p-4 h-auto help-topic" id="legal">
           <h4 class="mb-2">10. Legal &amp; Policy Pages</h4>
-          <p class="text-muted small mb-2">Sabhi policy pages clean formatted layout, <strong>Last Updated</strong> badge, top switcher tabs, sticky <strong>On This Page</strong> Table of Contents (desktop), aur live company contact box ke saath milte hain:</p>
           <div class="d-flex flex-wrap gap-2">
-            <a href="{% url 'core:privacy' %}" class="btn btn-sm btn-outline-secondary">Privacy Policy</a>
-            <a href="{% url 'core:terms' %}" class="btn btn-sm btn-outline-secondary">Terms &amp; Conditions</a>
-            <a href="{% url 'core:disclaimer' %}" class="btn btn-sm btn-outline-secondary">Disclaimer</a>
+            <a href="{% lurl 'core:privacy' %}" class="btn btn-sm btn-outline-secondary">Privacy Policy</a>
+            <a href="{% lurl 'core:terms' %}" class="btn btn-sm btn-outline-secondary">Terms &amp; Conditions</a>
+            <a href="{% lurl 'core:disclaimer' %}" class="btn btn-sm btn-outline-secondary">Disclaimer</a>
           </div>
         </div>
 
         <div class="solar-card p-4 h-auto help-topic" id="troubleshooting">
           <h4 class="mb-2">11. Common Customer Issues</h4>
           <ul class="small text-muted mb-0 d-grid gap-2">
-            <li><strong>Form ya WhatsApp popup submit nahi ho raha:</strong> Check karein ki laal star (<span class="text-danger">*</span>) wale mandatory fields bhare hain aur mobile number valid 10-digit Indian number hai.</li>
-            <li><strong>Calculator error dikha raha hai:</strong> Monthly Bill ya Monthly Units me se kam se kam ek positive number dalein.</li>
-            <li><strong>WhatsApp auto-open nahi hua:</strong> Popup success box me <strong>Open WhatsApp Now</strong> button click karein ya browser popup blocker allow karein.</li>
-            <li><strong>Product secondary photo badi nahi dikh rahi:</strong> Thumbnail par click karein ya main image par click karke <strong>Zoom</strong> lightbox kholein.</li>
+            <li><strong>Form or WhatsApp popup won't submit:</strong> Verify required fields (<span class="text-danger">*</span>) and enter a valid 10-digit Indian mobile number.</li>
+            <li><strong>Calculator error:</strong> Enter at least one positive value in Monthly Bill or Monthly Units.</li>
+            <li><strong>WhatsApp didn't open automatically:</strong> Click <strong>Open WhatsApp Now</strong> in the success message.</li>
+            <li><strong>Product secondary photo:</strong> Click any thumbnail below the main photo or click the photo to open the Zoom lightbox.</li>
           </ul>
         </div>
       </div>
     </div>
+    {% endif %}
   </div>
 </section>
 {% endblock %}

@@ -3,6 +3,7 @@ from django import forms
 
 from apps.accounts.models import User
 from apps.cms.models import Product, Service
+from apps.core.translations import normalize_lang, tr
 from apps.core.utils import normalize_indian_phone
 from .models import ContactEnquiry, FollowUp, Lead, LeadNote
 
@@ -32,6 +33,15 @@ class PublicContactForm(HoneypotMixin, forms.ModelForm):
             "message": forms.Textarea(attrs={"class": "form-control", "rows": 4, "placeholder": "Write your enquiry details..."}),
         }
 
+    def __init__(self, *args, lang="en", **kwargs):
+        super().__init__(*args, **kwargs)
+        code = normalize_lang(lang)
+        self.fields["customer_name"].widget.attrs["placeholder"] = tr("ph_full_name", code)
+        self.fields["phone"].widget.attrs["placeholder"] = tr("ph_phone", code)
+        self.fields["email"].widget.attrs["placeholder"] = tr("ph_email", code)
+        self.fields["subject"].widget.attrs["placeholder"] = tr("ph_subject", code)
+        self.fields["message"].widget.attrs["placeholder"] = tr("ph_message", code)
+
 
 class PublicQuoteForm(HoneypotMixin, forms.ModelForm):
     class Meta:
@@ -54,6 +64,27 @@ class PublicQuoteForm(HoneypotMixin, forms.ModelForm):
             "interested_service": forms.Select(attrs={"class": "form-select"}),
             "message": forms.Textarea(attrs={"class": "form-control", "rows": 3, "placeholder": "Any roof details, backup requirements, or questions..."}),
         }
+
+    def __init__(self, *args, lang="en", **kwargs):
+        super().__init__(*args, **kwargs)
+        code = normalize_lang(lang)
+        self.fields["customer_name"].widget.attrs["placeholder"] = tr("ph_full_name", code)
+        self.fields["phone"].widget.attrs["placeholder"] = tr("ph_phone", code)
+        self.fields["email"].widget.attrs["placeholder"] = tr("ph_email", code)
+        self.fields["city"].widget.attrs["placeholder"] = tr("ph_city", code)
+        self.fields["address"].widget.attrs["placeholder"] = tr("ph_address", code)
+        self.fields["message"].widget.attrs["placeholder"] = tr("ph_quote_msg", code)
+        if code == "hi":
+            self.fields["customer_category"].choices = [
+                ("residential", tr("cat_residential", "hi")),
+                ("commercial", tr("cat_commercial", "hi")),
+                ("industrial", tr("cat_industrial", "hi")),
+                ("agricultural", tr("cat_agricultural", "hi")),
+                ("other", tr("cat_other", "hi")),
+            ]
+            svc_field = self.fields.get("interested_service")
+            if svc_field is not None:
+                svc_field.label_from_instance = lambda obj: (obj.title_hi.strip() if obj.title_hi and obj.title_hi.strip() else obj.title)
 
 
 class WhatsAppEnquiryForm(HoneypotMixin):
@@ -122,7 +153,7 @@ class LeadAdminForm(forms.ModelForm):
         model = Lead
         fields = [
             "customer_name", "phone", "email", "address", "city", "customer_category",
-            "enquiry_type", "monthly_electricity_bill", "monthly_consumption_kwh", "required_capacity_kw",
+            "language", "enquiry_type", "monthly_electricity_bill", "monthly_consumption_kwh", "required_capacity_kw",
             "interested_service", "interested_product", "message", "enquiry_source",
             "assigned_to", "status", "next_follow_up_date",
         ]

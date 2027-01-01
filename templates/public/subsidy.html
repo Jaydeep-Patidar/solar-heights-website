@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% load solar_tags %}
-{% block title %}PM Surya Ghar Subsidy &amp; Official Government Resources | {{ site_settings.business_name }}{% endblock %}
+{% block title %}{% tr "sub_page_title" %} | {{ site_settings.business_name }}{% endblock %}
 {% block content %}
 <section class="page-banner">
   <div class="container">
-    <h1>{{ subsidy.heading }}</h1>
-    <p>{{ subsidy.subtitle }}</p>
+    <h1>{% if is_hi %}{% tr "sub_heading_default" %}{% else %}{{ subsidy.heading }}{% endif %}</h1>
+    <p>{% if is_hi %}{% tr "sub_subtitle_default" %}{% else %}{{ subsidy.subtitle }}{% endif %}</p>
   </div>
 </section>
 
@@ -14,31 +14,35 @@
     <div class="alert alert-warning d-flex gap-3 align-items-start mb-4">
       <i class="bi bi-exclamation-triangle-fill fs-5 mt-1"></i>
       <div>
-        <strong>Important Notice:</strong> {{ subsidy.disclaimer_text }}
+        <strong>{% tr "sub_notice" %}:</strong> {% if is_hi %}{% tr "sub_disclaimer_hi" %}{% else %}{{ subsidy.disclaimer_text }}{% endif %}
       </div>
     </div>
 
     <!-- Scheme Status & Slabs Summary -->
     <div class="solar-card p-4 mb-4">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h4 class="mb-0">{{ subsidy.scheme_name }}</h4>
+        <h4 class="mb-0">{% if is_hi %}पीएम सूर्य घर: मुफ्त बिजली योजना{% else %}{{ subsidy.scheme_name }}{% endif %}</h4>
         <span class="badge {{ subsidy.status_badge_class }} fs-6">
-          {% if subsidy.is_scheme_verified %}{{ subsidy.get_scheme_status_display }}{% else %}Updates Pending Verification{% endif %}
+          {% if subsidy.is_scheme_verified %}
+            {% if is_hi %}
+              {% if subsidy.scheme_status == "applications_open" %}{% tr "sub_status_open" %}{% elif subsidy.scheme_status == "temporarily_paused" %}{% tr "sub_status_paused" %}{% elif subsidy.scheme_status == "limited_slots" %}{% tr "sub_status_limited" %}{% else %}{% tr "sub_status_updates_pending" %}{% endif %}
+            {% else %}{{ subsidy.get_scheme_status_display }}{% endif %}
+          {% else %}{% tr "sub_pending_admin" %}{% endif %}
         </span>
       </div>
       <div class="row g-3 small mb-2">
         <div class="col-md-7">
-          <div class="text-muted">Configured Residential CFA Slabs</div>
-          <div class="fw-bold text-solar-primary">{{ subsidy.get_slab_summary }}</div>
-          <div class="text-muted mt-1">No PM Surya Ghar CFA applies to commercial or industrial customers.</div>
+          <div class="text-muted">{% tr "sub_slabs_label" %}</div>
+          <div class="fw-bold text-solar-primary">{% if is_hi %}{% tr "sub_slabs_cap_note" %}{% else %}{{ subsidy.get_slab_summary }}{% endif %}</div>
+          <div class="text-muted mt-1">{% tr "sub_no_com_ind" %}</div>
         </div>
         <div class="col-md-5 text-md-end">
-          <div class="text-muted">Scheme Information Last Verified</div>
+          <div class="text-muted">{% tr "sub_last_verified_lbl" %}</div>
           <div class="fw-semibold">
             {% if subsidy.is_scheme_verified and subsidy.last_verified_date %}
               {{ subsidy.last_verified_date|date:"d M Y" }}
             {% else %}
-              Pending Admin Verification
+              {% tr "sub_pending_admin" %}
             {% endif %}
           </div>
         </div>
@@ -63,11 +67,11 @@
           </div>
           {% if resource %}
             <a href="{{ resource.url }}" target="_blank" rel="noopener noreferrer" class="small fw-semibold text-primary mt-2">
-              Open Official Portal <i class="bi bi-box-arrow-up-right ms-1"></i>
+              {% tr "sub_open_portal" %} <i class="bi bi-box-arrow-up-right ms-1"></i>
             </a>
           {% else %}
             <div class="small text-muted mt-2">
-              No verified direct deep link configured. Check on
+              {% tr "sub_no_deeplink" %}
               <a href="https://pmsuryaghar.gov.in/" target="_blank" rel="noopener noreferrer" class="fw-semibold">pmsuryaghar.gov.in</a>.
             </div>
           {% endif %}
@@ -80,18 +84,16 @@
     <div class="card border-2 border-primary-subtle rounded-4 mb-4 overflow-hidden">
       <div class="card-header bg-primary text-white py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
-          <h4 class="mb-0 text-white"><i class="bi bi-bank me-2"></i>Official Government Resources</h4>
-          <small class="opacity-75">External Government of India websites &mdash; separate from {{ site_settings.business_name }}</small>
+          <h4 class="mb-0 text-white"><i class="bi bi-bank me-2"></i>{% tr "sub_official_resources" %}</h4>
+          <small class="opacity-75">{% tr "sub_external_note" %} {{ site_settings.business_name }}</small>
         </div>
-        <span class="badge bg-light text-primary fw-semibold">External .gov.in Portals</span>
+        <span class="badge bg-light text-primary fw-semibold">{% tr "sub_external_badge" %}</span>
       </div>
       <div class="card-body p-4 bg-white">
         <div class="alert alert-danger d-flex gap-3 align-items-start small mb-4">
           <i class="bi bi-shield-lock-fill fs-5 mt-1"></i>
           <div>
-            <strong>Security Reminder:</strong> Our website is a private solar business website, <strong>not</strong> a government portal.
-            <strong>Never share government portal passwords, OTPs, or sensitive login credentials</strong> with anyone &mdash; including our staff.
-            Always sign in directly on official <code>.gov.in</code> websites.
+            <strong>{% tr "sub_notice" %}:</strong> {% tr "sub_safety_warning" %}
           </div>
         </div>
 
@@ -100,43 +102,43 @@
           <div class="col-md-6">
             <div class="border rounded-3 p-3 h-100 d-flex flex-column bg-light">
               <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                <span class="badge bg-white text-primary border">{{ r.get_resource_type_display }}</span>
+                <span class="badge bg-white text-primary border">{{ r.display_type|default:r.get_resource_type_display }}</span>
                 {% if r.is_verified %}
                   <span class="badge bg-success-subtle text-success small">
-                    <i class="bi bi-check-circle me-1"></i>Verified{% if r.last_verified_date %}: {{ r.last_verified_date|date:"d M Y" }}{% endif %}
+                    <i class="bi bi-check-circle me-1"></i>{% tr "sub_verified_badge" %}{% if r.last_verified_date %}: {{ r.last_verified_date|date:"d M Y" }}{% endif %}
                   </span>
                 {% endif %}
               </div>
               <h5 class="h6 fw-bold mt-1 mb-1">
                 <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer" class="text-solar-primary">
-                  {{ r.title }} <i class="bi bi-box-arrow-up-right small ms-1"></i>
+                  {{ r.display_title|default:r.title }} <i class="bi bi-box-arrow-up-right small ms-1"></i>
                 </a>
               </h5>
-              <div class="small fw-semibold text-secondary mb-2">{{ r.organization_name }}</div>
-              {% if r.description %}<p class="small text-muted flex-grow-1 mb-2">{{ r.description }}</p>{% endif %}
+              <div class="small fw-semibold text-secondary mb-2">{{ r.display_org|default:r.organization_name }}</div>
+              {% if r.display_desc or r.description %}<p class="small text-muted flex-grow-1 mb-2">{{ r.display_desc|default:r.description }}</p>{% endif %}
               <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center gap-2">
                 <code class="small text-truncate" style="max-width:72%;">{{ r.url }}</code>
                 <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary text-nowrap">
-                  Visit <i class="bi bi-box-arrow-up-right ms-1"></i>
+                  {% tr "sub_visit" %} <i class="bi bi-box-arrow-up-right ms-1"></i>
                 </a>
               </div>
             </div>
           </div>
           {% empty %}
-          <div class="col-12 text-center text-muted py-4">No official government resources published yet.</div>
+          <div class="col-12 text-center text-muted py-4">{% tr "sub_no_resources" %}</div>
           {% endfor %}
         </div>
       </div>
     </div>
 
     <div class="solar-card p-4 mb-4">
-      <h4>Overview</h4>
-      <p class="text-muted mb-0">{{ subsidy.overview|linebreaksbr }}</p>
+      <h4>{% tr "sub_overview_heading" %}</h4>
+      <p class="text-muted mb-0">{% if is_hi %}{% tr "sub_overview_default" %}{% else %}{{ subsidy.overview|linebreaksbr }}{% endif %}</p>
     </div>
 
     {% if subsidy.is_scheme_verified and subsidy.scheme_details %}
     <div class="solar-card p-4 mb-4">
-      <h4>Verified Scheme Details</h4>
+      <h4>{% tr "sub_verified_details_heading" %}</h4>
       <p class="text-muted mb-0">{{ subsidy.scheme_details|linebreaksbr }}</p>
     </div>
     {% endif %}
@@ -145,9 +147,14 @@
       {% if subsidy.eligibility_criteria %}
       <div class="col-md-6">
         <div class="solar-card p-4">
-          <h5>Eligibility Criteria</h5>
+          <h5>{% tr "sub_eligibility" %}</h5>
           <ul class="text-muted mb-0">
-            {% for item in subsidy.eligibility_criteria|split_lines %}<li>{{ item }}</li>{% endfor %}
+            {% if is_hi %}
+              <li>{% tr "sub_elig_1" %}</li>
+              <li>{% tr "sub_elig_2" %}</li>
+            {% else %}
+              {% for item in subsidy.eligibility_criteria|split_lines %}<li>{{ item }}</li>{% endfor %}
+            {% endif %}
           </ul>
         </div>
       </div>
@@ -155,7 +162,7 @@
       {% if subsidy.required_documents %}
       <div class="col-md-6">
         <div class="solar-card p-4">
-          <h5>Indicative Documents</h5>
+          <h5>{% tr "sub_documents" %}</h5>
           <ul class="text-muted mb-0">
             {% for item in subsidy.required_documents|split_lines %}<li>{{ item }}</li>{% endfor %}
           </ul>
@@ -166,12 +173,12 @@
 
     <div class="d-flex flex-wrap gap-3">
       {% if modules.calculator %}
-      <a href="{% url 'calculator:index' %}" class="btn btn-solar-primary">
-        <i class="bi bi-calculator me-1"></i>Open Solar Calculator
+      <a href="{% lurl 'calculator:index' %}" class="btn btn-solar-primary">
+        <i class="bi bi-calculator me-1"></i>{% tr "calc_title" %}
       </a>
       {% endif %}
       {% if modules.quote %}
-      <a href="{% url 'leads:quote' %}" class="btn btn-solar-secondary">Request Subsidy Guidance</a>
+      <a href="{% lurl 'leads:quote' %}" class="btn btn-solar-secondary">{% tr "sub_request_guidance" %}</a>
       {% endif %}
     </div>
   </div>

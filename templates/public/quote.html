@@ -1,10 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Get a Quote | {{ site_settings.business_name }}{% endblock %}
+{% load solar_tags %}
+{% block title %}{% tr "nav_quote" %} | {{ site_settings.business_name }}{% endblock %}
 {% block content %}
 <section class="page-banner">
   <div class="container">
-    <h1>Request a Solar Quotation</h1>
-    <p>Share your electricity usage and property details for a customized solar proposal.</p>
+    <h1>{% tr "quote_title" %}</h1>
+    <p>{% tr "quote_sub" %}</p>
   </div>
 </section>
 
@@ -20,59 +21,59 @@
         {% endif %}
         <div class="row g-3 align-items-end">
           <div class="col-md-6">
-            <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+            <label class="form-label fw-semibold">{% tr "lbl_full_name" %} <span class="text-danger">*</span></label>
             {{ form.customer_name }}
             {% if form.customer_name.errors %}<div class="text-danger small">{{ form.customer_name.errors.0 }}</div>{% endif %}
           </div>
           <div class="col-md-6">
-            <label class="form-label fw-semibold">Mobile / WhatsApp Number <span class="text-danger">*</span></label>
+            <label class="form-label fw-semibold">{% tr "lbl_mobile_wa" %} <span class="text-danger">*</span></label>
             {{ form.phone }}
             {% if form.phone.errors %}<div class="text-danger small">{{ form.phone.errors.0 }}</div>{% endif %}
           </div>
           <div class="col-md-6">
-            <label class="form-label fw-semibold">Email (Optional)</label>
+            <label class="form-label fw-semibold">{% tr "lbl_email_opt" %}</label>
             {{ form.email }}
             {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors.0 }}</div>{% endif %}
           </div>
           <div class="col-md-6">
-            <label class="form-label fw-semibold">City / Village</label>
+            <label class="form-label fw-semibold">{% tr "lbl_city" %}</label>
             {{ form.city }}
           </div>
           <div class="col-md-6">
-            <label class="form-label fw-semibold">Customer Category</label>
+            <label class="form-label fw-semibold">{% tr "lbl_category" %}</label>
             {{ form.customer_category }}
           </div>
           <div class="col-md-6">
-            <label class="form-label fw-semibold">Interested Service</label>
+            <label class="form-label fw-semibold">{% tr "lbl_service" %}</label>
             {{ form.interested_service }}
           </div>
           <div class="col-md-4">
-            <label class="form-label fw-semibold">Monthly Bill (₹)</label>
+            <label class="form-label fw-semibold">{% tr "lbl_monthly_bill" %}</label>
             {{ form.monthly_electricity_bill }}
           </div>
           <div class="col-md-4">
-            <label class="form-label fw-semibold">Monthly Usage (Units/kWh)</label>
+            <label class="form-label fw-semibold">{% tr "lbl_monthly_usage" %}</label>
             {{ form.monthly_consumption_kwh }}
           </div>
           <div class="col-md-4">
-            <label class="form-label fw-semibold">Required Capacity (kW)</label>
+            <label class="form-label fw-semibold">{% tr "lbl_capacity_kw" %}</label>
             {{ form.required_capacity_kw }}
           </div>
           <div class="col-12">
-            <label class="form-label fw-semibold">Installation Address (Optional)</label>
+            <label class="form-label fw-semibold">{% tr "lbl_address_opt" %}</label>
             {{ form.address }}
           </div>
           <div class="col-12">
-            <label class="form-label fw-semibold">Additional Details / Message</label>
+            <label class="form-label fw-semibold">{% tr "lbl_additional_msg" %}</label>
             {{ form.message }}
           </div>
           <div class="col-12 d-flex flex-wrap gap-3 align-items-center pt-2">
             <button type="submit" class="btn btn-solar-secondary btn-lg px-4">
-              <i class="bi bi-file-earmark-text me-1"></i>Submit Quotation Request
+              <i class="bi bi-file-earmark-text me-1"></i>{% tr "quote_submit" %}
             </button>
             {% if site_whatsapp_url %}
             <a href="{{ site_whatsapp_url }}" target="_blank" rel="noopener" data-wa-enquiry data-wa-requirement="Solar Installation" class="btn btn-whatsapp btn-lg">
-              <i class="bi bi-whatsapp me-1"></i>Quick Quote on WhatsApp
+              <i class="bi bi-whatsapp me-1"></i>{% tr "quote_wa_btn" %}
             </a>
             {% endif %}
           </div>

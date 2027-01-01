@@ -45,14 +45,49 @@ def about_view(request):
 
 
 def subsidy_view(request):
+    from .translations import normalize_lang, tr
+
     _require_module("subsidy")
+    lang = normalize_lang(getattr(request, "LANGUAGE_CODE", "en"))
     subsidy = SubsidyContent.get_solo()
-    resources = GovernmentResource.objects.filter(is_active=True).order_by("display_order", "id")
+    resources = list(GovernmentResource.objects.filter(is_active=True).order_by("display_order", "id"))
+    res_hi_map = {
+        "pmsuryaghar.gov.in": ("gov_res_1_title", "gov_res_1_org", "gov_res_1_desc"),
+        "mnre.gov.in": ("gov_res_2_title", "gov_res_2_org", "gov_res_2_desc"),
+        "pib.gov.in": ("gov_res_3_title", "gov_res_3_org", "gov_res_3_desc"),
+        "myscheme.gov.in": ("gov_res_4_title", "gov_res_4_org", "gov_res_4_desc"),
+        "web.umang.gov.in": ("gov_res_5_title", "gov_res_5_org", "gov_res_5_desc"),
+    }
+    rtype_hi = {
+        "apply": tr("sub_qa_apply", "hi"),
+        "vendors": tr("sub_qa_vendors", "hi"),
+        "guidelines": tr("sub_qa_guidelines", "hi"),
+        "announcements": tr("sub_qa_announcements", "hi"),
+        "portal": "आधिकारिक सरकारी पोर्टल",
+        "other": "अन्य आधिकारिक संसाधन",
+    }
+    for r in resources:
+        r.display_title = r.title
+        r.display_org = r.organization_name
+        r.display_desc = r.description
+        r.display_type = r.get_resource_type_display()
+        if lang == "hi":
+            r.display_type = rtype_hi.get(r.resource_type, r.display_type)
+            for domain_key, (tk, ok, dk) in res_hi_map.items():
+                if domain_key in (r.url or "").lower():
+                    r.display_title = tr(tk, "hi")
+                    r.display_org = tr(ok, "hi")
+                    r.display_desc = tr(dk, "hi")
+                    break
+
+    def _find_verified(rtype):
+        return next((r for r in resources if r.resource_type == rtype and r.is_verified), None)
+
     quick_actions = [
-        ("Apply for Subsidy", "bi-file-earmark-check", resources.filter(resource_type="apply", is_verified=True).first()),
-        ("Check Registered Vendors", "bi-patch-check", resources.filter(resource_type="vendors", is_verified=True).first()),
-        ("Scheme Guidelines", "bi-journal-text", resources.filter(resource_type="guidelines", is_verified=True).first()),
-        ("Latest Announcements", "bi-megaphone", resources.filter(resource_type="announcements", is_verified=True).first()),
+        (tr("sub_qa_apply", lang), "bi-file-earmark-check", _find_verified("apply")),
+        (tr("sub_qa_vendors", lang), "bi-patch-check", _find_verified("vendors")),
+        (tr("sub_qa_guidelines", lang), "bi-journal-text", _find_verified("guidelines")),
+        (tr("sub_qa_announcements", lang), "bi-megaphone", _find_verified("announcements")),
     ]
     return render(request, "public/subsidy.html", {
         "subsidy": subsidy,
@@ -69,12 +104,26 @@ def testimonials_view(request):
 
 def legal_page_view(request, page_type):
     from .legal_formatter import parse_legal_markdown
+    from .translations import normalize_lang, tr
 
+    lang = normalize_lang(getattr(request, "LANGUAGE_CODE", "en"))
     business = BusinessSettings.get_solo()
     mapping = {
-        "privacy": ("Privacy Policy", "How we collect, use, and protect your personal information.", business.privacy_policy),
-        "terms": ("Terms & Conditions", "Terms governing your use of our website, tools, and solar services.", business.terms_and_conditions),
-        "disclaimer": ("Disclaimer", "Important notices regarding solar estimates, subsidies, and website information.", business.disclaimer),
+        "privacy": (
+            tr("nav_privacy", lang),
+            tr("legal_privacy_sub", lang, "How we collect, use, and protect your personal information."),
+            (business.privacy_policy_hi if lang == "hi" and business.privacy_policy_hi.strip() else business.privacy_policy),
+        ),
+        "terms": (
+            tr("nav_terms", lang),
+            tr("legal_terms_sub", lang, "Terms governing your use of our website, tools, and solar services."),
+            (business.terms_and_conditions_hi if lang == "hi" and business.terms_and_conditions_hi.strip() else business.terms_and_conditions),
+        ),
+        "disclaimer": (
+            tr("nav_disclaimer", lang),
+            tr("legal_disclaimer_sub", lang, "Important notices regarding solar estimates, subsidies, and website information."),
+            (business.disclaimer_hi if lang == "hi" and business.disclaimer_hi.strip() else business.disclaimer),
+        ),
     }
     if page_type not in mapping:
         raise Http404

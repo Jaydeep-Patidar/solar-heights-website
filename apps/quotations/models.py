@@ -119,7 +119,18 @@ class Quotation(models.Model):
         AGRICULTURAL = "agricultural", "Agricultural"
         OTHER = "other", "Other"
 
+    class Language(models.TextChoices):
+        EN = "en", "English"
+        HI = "hi", "Hindi (हिंदी)"
+
     quotation_number = models.CharField(max_length=40, unique=True, db_index=True)
+    language = models.CharField(
+        max_length=5,
+        choices=Language.choices,
+        default=Language.EN,
+        db_index=True,
+        help_text="Preferred language for the quotation PDF and customer communication.",
+    )
     revision_number = models.PositiveIntegerField(default=1)
     lead = models.ForeignKey(
         "leads.Lead",

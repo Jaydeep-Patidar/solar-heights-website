@@ -23,6 +23,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const phoneInput = document.getElementById("waPhone");
   const requirementSelect = document.getElementById("waRequirement");
 
+  let i18n = {};
+  try {
+    const raw = document.getElementById("waModalI18nData");
+    if (raw) i18n = JSON.parse(raw.textContent || "{}");
+  } catch (_) {}
+  const activeLang = form.getAttribute("data-lang") || i18n.lang || window.SOLAR_LANG || "en";
+  const t = (key, fallback) => (i18n && i18n[key]) || fallback;
+
   let isSubmitting = false;
 
   function makeToken() {
@@ -132,15 +140,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let hasClientError = false;
     if (nameVal.length < 2) {
-      showFieldError("customer_name", "Please enter your name.");
+      showFieldError("customer_name", t("err_name", "Please enter your name."));
       hasClientError = true;
     }
     if (!normalizedPhone) {
-      showFieldError("phone", "Enter a valid 10-digit Indian mobile number.");
+      showFieldError("phone", t("err_phone", "Enter a valid 10-digit Indian mobile number."));
       hasClientError = true;
     }
     if (hasClientError) {
-      errorBox.textContent = "Please enter a valid name and 10-digit mobile number.";
+      errorBox.textContent = `${t("err_name", "Please enter your name.")} ${t("err_phone", "Enter a valid 10-digit Indian mobile number.")}`;
       errorBox.classList.remove("d-none");
       return;
     }
@@ -149,6 +157,7 @@ document.addEventListener("DOMContentLoaded", () => {
       customer_name: nameVal,
       phone: normalizedPhone,
       requirement: reqVal,
+      language: activeLang,
       source_page_url: sourceUrlInput.value || window.location.href,
       source_page_title: sourceTitleInput.value || (document.title || "").slice(0, 200),
       interested_service: serviceIdInput.value || "",
@@ -167,6 +176,7 @@ document.addEventListener("DOMContentLoaded", () => {
         headers: {
           "Content-Type": "application/json",
           "X-CSRFToken": getCsrfToken(),
+          "X-Solar-Lang": activeLang,
           Accept: "application/json",
         },
         body: JSON.stringify(payload),
@@ -184,7 +194,7 @@ document.addEventListener("DOMContentLoaded", () => {
           });
         }
         errorBox.textContent =
-          data.error || "Could not save your enquiry. Please try again.";
+          data.error || t("err_save", "Could not save your enquiry. Please try again.");
         errorBox.classList.remove("d-none");
         setLoading(false);
         return;
@@ -202,8 +212,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       window.open(data.whatsapp_url, "_blank", "noopener");
     } catch (_) {
-      errorBox.textContent =
-        "Network error while saving your enquiry. Please check your connection and retry.";
+      errorBox.textContent = t(
+        "err_network",
+        "Network error while saving your enquiry. Please check your connection and retry."
+      );
       errorBox.classList.remove("d-none");
       setLoading(false);
     }

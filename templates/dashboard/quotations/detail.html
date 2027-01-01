@@ -5,7 +5,7 @@
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
   <div>
-    <h4 class="mb-1 fw-bold">{{ q.quotation_number }} <span class="badge {{ q.status_badge_class }} fs-6">{{ q.get_status_display }}</span> <span class="badge bg-light text-dark border fs-6">v{{ q.revision_number }}</span></h4>
+    <h4 class="mb-1 fw-bold">{{ q.quotation_number }} <span class="badge {{ q.status_badge_class }} fs-6">{{ q.get_status_display }}</span> <span class="badge bg-light text-dark border fs-6">v{{ q.revision_number }}</span> {% if q.language == "hi" %}<span class="badge bg-info-subtle text-dark border fs-6">हिंदी PDF</span>{% else %}<span class="badge bg-light text-muted border fs-6">EN PDF</span>{% endif %}</h4>
     <div class="small text-muted">Prepared for <strong>{{ q.customer_name }}</strong> &bull; {{ q.phone }} &bull; Valid until {{ q.validity_date|date:"d M Y" }}</div>
   </div>
   <div class="d-flex flex-wrap gap-2">

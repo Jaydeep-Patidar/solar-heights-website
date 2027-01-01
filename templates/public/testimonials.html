@@ -1,10 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Testimonials | {{ site_settings.business_name }}{% endblock %}
+{% load solar_tags %}
+{% block title %}{% tr "nav_testimonials" %} | {{ site_settings.business_name }}{% endblock %}
 {% block content %}
 <section class="page-banner">
   <div class="container">
-    <h1>Customer Testimonials</h1>
-    <p>Approved feedback shared by our customers.</p>
+    <h1>{% tr "testimonials_title" %}</h1>
+    <p>{% tr "testimonials_sub" %}</p>
   </div>
 </section>
 <section class="section-pad">
@@ -19,9 +20,9 @@
               {% if forloop.counter <= t.rating %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star"></i>{% endif %}
             {% endfor %}
           </div>
-          <p class="text-muted fst-italic">"{{ t.message }}"</p>
+          <p class="text-muted fst-italic">"{% loc_field t "message" %}"</p>
           <div class="fw-bold text-solar-primary">{{ t.customer_name }}</div>
-          <div class="small text-muted">{{ t.location }}{% if t.customer_type %} &bull; {{ t.customer_type }}{% endif %}</div>
+          <div class="small text-muted">{{ t.location }}{% if t.customer_type %} &bull; {% loc_field t "customer_type" %}{% endif %}</div>
         </div>
       </div>
       {% endfor %}
@@ -29,7 +30,7 @@
     {% else %}
     <div class="text-center py-5 text-muted">
       <i class="bi bi-chat-quote fs-1 mb-2 d-block"></i>
-      <p>Approved customer testimonials will appear here once published by the administrator.</p>
+      <p>{% tr "testimonials_empty" %}</p>
     </div>
     {% endif %}
   </div>

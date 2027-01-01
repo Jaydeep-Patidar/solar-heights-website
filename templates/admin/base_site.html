@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% block extrahead %}{{ block.super }}
+  {% if site_settings.favicon %}
+  <link rel="icon" href="{{ site_settings.favicon.url }}">
+  <link rel="shortcut icon" href="{{ site_settings.favicon.url }}">
+  <link rel="apple-touch-icon" href="{{ site_settings.favicon.url }}">
+  {% elif site_settings.logo %}
+  <link rel="icon" href="{{ site_settings.logo.url }}">
+  {% endif %}
+{% endblock %}
+{% block branding %}
+  <div id="site-name" style="display:flex;align-items:center;gap:10px;">
+    {% if site_settings.logo %}
+      <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.business_name }}" style="height:28px;width:auto;background:#fff;padding:2px 4px;border-radius:5px;">
+    {% endif %}
+    <a href="{% url 'admin:index' %}">{{ site_settings.business_name|default:"Solar Platform" }} Admin</a>
+  </div>
+{% endblock %}

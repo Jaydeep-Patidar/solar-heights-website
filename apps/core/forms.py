@@ -41,15 +41,18 @@ class BusinessSettingsForm(forms.ModelForm):
     class Meta:
         model = BusinessSettings
         fields = [
-            "business_name", "tagline", "primary_business_type", "enabled_business_types",
-            "short_description", "about_intro", "mission", "vision", "values", "expertise",
-            "service_coverage", "phone_number", "alternate_phone", "whatsapp_number", "email",
+            "business_name", "tagline", "tagline_hi", "primary_business_type", "enabled_business_types",
+            "short_description", "short_description_hi", "about_intro", "about_intro_hi",
+            "mission", "mission_hi", "vision", "vision_hi", "values", "values_hi",
+            "expertise", "expertise_hi", "service_coverage", "service_coverage_hi",
+            "phone_number", "alternate_phone", "whatsapp_number", "email",
             "address", "city", "state", "country", "pincode", "business_hours",
             "google_maps_embed_url", "website_url", "gstin", "gstin_verified",
             "facebook_url", "instagram_url", "youtube_url", "linkedin_url", "twitter_url",
-            "header_cta_label", "footer_about_text", "footer_copyright_text",
+            "header_cta_label", "footer_about_text", "footer_about_text_hi", "footer_copyright_text",
             "whatsapp_default_message", "floating_whatsapp_enabled",
-            "privacy_policy", "terms_and_conditions", "disclaimer",
+            "privacy_policy", "privacy_policy_hi", "terms_and_conditions", "terms_and_conditions_hi",
+            "disclaimer", "disclaimer_hi",
         ]
         widgets = {
             "enabled_business_types": forms.CheckboxSelectMultiple(),
@@ -120,9 +123,10 @@ class HomepageSectionForm(forms.ModelForm):
     class Meta:
         model = HomepageSection
         fields = [
-            "title", "subtitle", "content", "cta_text", "cta_url",
-            "secondary_cta_text", "secondary_cta_url", "related_module_key",
-            "is_visible", "display_order",
+            "title", "title_hi", "subtitle", "subtitle_hi", "content", "content_hi",
+            "cta_text", "cta_text_hi", "cta_url",
+            "secondary_cta_text", "secondary_cta_text_hi", "secondary_cta_url",
+            "related_module_key", "is_visible", "display_order",
         ]
 
     def __init__(self, *args, **kwargs):
@@ -263,7 +267,8 @@ class WebsiteSEOSettingsForm(forms.ModelForm):
     class Meta:
         model = WebsiteSEOSettings
         fields = [
-            "default_meta_title", "title_suffix", "default_meta_description",
+            "default_meta_title", "default_meta_title_hi", "title_suffix",
+            "default_meta_description", "default_meta_description_hi",
             "default_meta_keywords", "og_image", "canonical_base_url",
             "google_analytics_id", "robots_txt_extra",
         ]

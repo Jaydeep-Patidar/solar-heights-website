@@ -167,6 +167,7 @@ def quotation_create_view(request):
         if lead:
             initial.update({
                 "lead": lead.pk,
+                "language": lead.language or "en",
                 "customer_name": lead.customer_name,
                 "phone": lead.phone,
                 "email": lead.email,

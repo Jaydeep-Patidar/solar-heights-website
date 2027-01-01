@@ -60,6 +60,7 @@ class BusinessSettings(SingletonModel):
         blank=True,
         default="Reliable Solar Energy Solutions for Homes, Businesses & Industry",
     )
+    tagline_hi = models.CharField(max_length=255, blank=True, default="", verbose_name="Tagline (Hindi)")
     primary_business_type = models.ForeignKey(
         BusinessType,
         on_delete=models.SET_NULL,
@@ -76,16 +77,23 @@ class BusinessSettings(SingletonModel):
         blank=True,
         default="Providing solar products, consultation, and installation assistance tailored to residential, commercial, and industrial energy needs.",
     )
+    short_description_hi = models.TextField(blank=True, default="", verbose_name="Short Description (Hindi)")
     about_intro = models.TextField(blank=True)
+    about_intro_hi = models.TextField(blank=True, default="", verbose_name="About Intro (Hindi)")
     mission = models.TextField(blank=True)
+    mission_hi = models.TextField(blank=True, default="", verbose_name="Mission (Hindi)")
     vision = models.TextField(blank=True)
+    vision_hi = models.TextField(blank=True, default="", verbose_name="Vision (Hindi)")
     values = models.TextField(blank=True, help_text="Enter one value per line or short paragraphs.")
+    values_hi = models.TextField(blank=True, default="", verbose_name="Values (Hindi)")
     expertise = models.TextField(blank=True)
+    expertise_hi = models.TextField(blank=True, default="", verbose_name="Expertise (Hindi)")
     service_coverage = models.CharField(
         max_length=255,
         blank=True,
         default="Dholana, Barnagar Road & surrounding regions of Madhya Pradesh",
     )
+    service_coverage_hi = models.CharField(max_length=255, blank=True, default="", verbose_name="Service Coverage (Hindi)")
 
     # Branding & Theme
     logo = models.ImageField(upload_to="branding/", blank=True, null=True, validators=[validate_image_file])
@@ -127,6 +135,7 @@ class BusinessSettings(SingletonModel):
     # Header & Footer
     header_cta_label = models.CharField(max_length=50, default="Get a Quote")
     footer_about_text = models.TextField(blank=True)
+    footer_about_text_hi = models.TextField(blank=True, default="", verbose_name="Footer About Text (Hindi)")
     footer_copyright_text = models.CharField(max_length=255, blank=True)
     whatsapp_default_message = models.CharField(
         max_length=300,
@@ -136,8 +145,11 @@ class BusinessSettings(SingletonModel):
 
     # Legal Pages (editable)
     privacy_policy = models.TextField(blank=True)
+    privacy_policy_hi = models.TextField(blank=True, default="", verbose_name="Privacy Policy (Hindi)")
     terms_and_conditions = models.TextField(blank=True)
+    terms_and_conditions_hi = models.TextField(blank=True, default="", verbose_name="Terms & Conditions (Hindi)")
     disclaimer = models.TextField(blank=True)
+    disclaimer_hi = models.TextField(blank=True, default="", verbose_name="Disclaimer (Hindi)")
 
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -212,11 +224,16 @@ class HomepageSection(models.Model):
 
     section_key = models.CharField(max_length=50, unique=True, choices=SECTION_TYPES)
     title = models.CharField(max_length=200)
+    title_hi = models.CharField(max_length=200, blank=True, default="", verbose_name="Title (Hindi)")
     subtitle = models.CharField(max_length=350, blank=True)
+    subtitle_hi = models.CharField(max_length=350, blank=True, default="", verbose_name="Subtitle (Hindi)")
     content = models.TextField(blank=True)
+    content_hi = models.TextField(blank=True, default="", verbose_name="Content (Hindi)")
     cta_text = models.CharField(max_length=80, blank=True)
+    cta_text_hi = models.CharField(max_length=80, blank=True, default="", verbose_name="CTA Text (Hindi)")
     cta_url = models.CharField(max_length=255, blank=True)
     secondary_cta_text = models.CharField(max_length=80, blank=True)
+    secondary_cta_text_hi = models.CharField(max_length=80, blank=True, default="", verbose_name="Secondary CTA Text (Hindi)")
     secondary_cta_url = models.CharField(max_length=255, blank=True)
     related_module_key = models.CharField(max_length=50, blank=True, help_text="Hide automatically when this module is disabled.")
     is_visible = models.BooleanField(default=True)
@@ -485,11 +502,13 @@ class GovernmentResource(models.Model):
 
 class WebsiteSEOSettings(SingletonModel):
     default_meta_title = models.CharField(max_length=160, blank=True, default="Solar Energy Solutions | Dholana, Madhya Pradesh")
+    default_meta_title_hi = models.CharField(max_length=160, blank=True, default="", verbose_name="Default Meta Title (Hindi)")
     title_suffix = models.CharField(max_length=80, blank=True, default="")
     default_meta_description = models.TextField(
         blank=True,
         default="Solar dealership serving Dholana, Barnagar Road, Madhya Pradesh with residential, commercial, and industrial solar solutions.",
     )
+    default_meta_description_hi = models.TextField(blank=True, default="", verbose_name="Default Meta Description (Hindi)")
     default_meta_keywords = models.CharField(max_length=300, blank=True)
     og_image = models.ImageField(upload_to="seo/", blank=True, null=True, validators=[validate_image_file])
     canonical_base_url = models.URLField(blank=True, help_text="Optional canonical domain URL once live.")

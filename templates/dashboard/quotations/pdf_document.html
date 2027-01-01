@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="{{ doc_lang }}">
+<head>
+<meta charset="utf-8">
+<title>{{ q.quotation_number }}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 12mm 12mm 16mm 12mm;
+    @bottom-left {
+      content: "{{ footer_text|escapejs }}";
+      font-family: "Nirmala UI", "Noto Sans Devanagari", Arial, sans-serif;
+      font-size: 7pt;
+      color: #6b7280;
+    }
+    @bottom-right {
+      content: "{{ q.quotation_number }}  |  {{ L.page }} " counter(page) " / " counter(pages);
+      font-family: "Nirmala UI", "Noto Sans Devanagari", Arial, sans-serif;
+      font-size: 7pt;
+      color: #6b7280;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", "Segoe UI", Arial, sans-serif;
+    font-size: 8.6pt;
+    line-height: 1.48;
+    color: #1f2937;
+    background: #ffffff;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2.5px solid #f4b400;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    gap: 16px;
+  }
+  .biz-col { width: 62%; }
+  .doc-col { width: 38%; text-align: right; }
+  .logo { max-width: 140px; max-height: 56px; margin-bottom: 6px; display: block; }
+  .biz-name { font-size: 13.5pt; font-weight: 700; color: #0b3d5e; margin: 0 0 3px 0; }
+  .doc-title { font-size: 14pt; font-weight: 700; color: #0b3d5e; margin: 0 0 4px 0; }
+  .muted { color: #4b5563; }
+  .small { font-size: 7.5pt; }
+
+  .info-grid {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+    background: #f3f6f9;
+    border: 1px solid #d1d5db;
+  }
+  .info-cell {
+    display: table-cell;
+    vertical-align: top;
+    padding: 8px 10px;
+    border-right: 1px solid #d1d5db;
+  }
+  .info-cell:last-child { border-right: none; }
+  .info-heading { font-weight: 700; color: #0b3d5e; margin-bottom: 3px; }
+
+  table.items {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+    font-size: 7.8pt;
+  }
+  table.items thead { display: table-header-group; }
+  table.items tr { break-inside: avoid; }
+  table.items th {
+    background: #0b3d5e;
+    color: #ffffff;
+    font-weight: 700;
+    padding: 6px 5px;
+    border: 1px solid #0b3d5e;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.items th.num, table.items td.num { text-align: right; white-space: nowrap; }
+  table.items td {
+    padding: 6px 5px;
+    border: 1px solid #d1d5db;
+    vertical-align: top;
+  }
+  table.items tbody tr:nth-child(even) td { background: #f9fafb; }
+
+  .summary-wrap {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin-bottom: 12px;
+    break-inside: avoid;
+  }
+  .tax-box { display: table-cell; width: 54%; vertical-align: top; padding-right: 12px; }
+  .fin-box { display: table-cell; width: 46%; vertical-align: top; }
+  table.fin {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.3pt;
+  }
+  table.fin td {
+    padding: 4.5px 7px;
+    border: 1px solid #d1d5db;
+  }
+  table.fin td.val { text-align: right; white-space: nowrap; }
+  table.fin tr.grand td {
+    background: #f3f6f9;
+    color: #0b3d5e;
+    font-weight: 700;
+    font-size: 9.6pt;
+  }
+  table.fin tr.balance td { font-weight: 700; }
+
+  .subsidy-box {
+    background: #eff6ff;
+    border: 1px solid #1d4ed8;
+    border-left: 4px solid #1d4ed8;
+    padding: 9px 11px;
+    margin-bottom: 12px;
+    break-inside: avoid;
+    font-size: 8pt;
+  }
+  .subsidy-title { font-size: 9.2pt; font-weight: 700; color: #0b3d5e; margin-bottom: 4px; }
+
+  .term-block { margin-bottom: 8px; break-inside: avoid; }
+  .term-heading { font-size: 9.2pt; font-weight: 700; color: #0b3d5e; margin: 0 0 2px 0; }
+  .term-body { font-size: 7.8pt; color: #4b5563; white-space: pre-line; margin: 0; }
+
+  .sig-grid {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border: 1px solid #d1d5db;
+    margin-top: 16px;
+    break-inside: avoid;
+  }
+  .sig-cell {
+    display: table-cell;
+    width: 50%;
+    padding: 10px 12px;
+    vertical-align: bottom;
+    border-right: 1px solid #d1d5db;
+    height: 92px;
+  }
+  .sig-cell:last-child { border-right: none; }
+  .sig-img { max-width: 120px; max-height: 44px; display: block; margin: 6px 0 4px 0; }
+  .sig-space { height: 42px; }
+  .pdf-footer-fallback {
+    margin-top: 14px;
+    padding-top: 6px;
+    border-top: 1px solid #d1d5db;
+    display: flex;
+    justify-content: space-between;
+    font-size: 7pt;
+    color: #6b7280;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="biz-col">
+    {% if logo_data_uri %}<img src="{{ logo_data_uri }}" class="logo" alt="Logo">{% endif %}
+    <div class="biz-name">{{ q.snapshot_business_name|default:"SOLAR HEIGHTS" }}</div>
+    {% if q.snapshot_address %}<div>{{ q.snapshot_address|linebreaksbr }}</div>{% endif %}
+    <div class="small muted">
+      {% if q.snapshot_phone %}{{ L.phone }}: {{ q.snapshot_phone }}{% endif %}
+      {% if q.snapshot_phone and q.snapshot_email %} | {% endif %}
+      {% if q.snapshot_email %}{{ L.email }}: {{ q.snapshot_email }}{% endif %}
+    </div>
+    {% if q.snapshot_website %}<div class="small muted">{{ L.web }}: {{ q.snapshot_website }}</div>{% endif %}
+    {% if q.snapshot_gstin %}<div class="small"><strong>GSTIN:</strong> {{ q.snapshot_gstin }}</div>{% endif %}
+  </div>
+  <div class="doc-col">
+    <div class="doc-title">{{ L.doc_title }}</div>
+    <div><strong>{{ L.no }}:</strong> {{ q.quotation_number }}</div>
+    <div><strong>{{ L.revision }}:</strong> v{{ q.revision_number }}</div>
+    <div><strong>{{ L.date }}:</strong> {{ q.quotation_date|date:"d-M-Y" }}</div>
+    <div><strong>{{ L.valid_until }}:</strong> {{ q.validity_date|date:"d-M-Y" }}</div>
+    <div><strong>{{ L.status }}:</strong> {{ status_label }}</div>
+  </div>
+</div>
+
+<div class="info-grid">
+  <div class="info-cell" style="width:54%;">
+    <div class="info-heading">{{ L.prepared_for }}:</div>
+    <div><strong>{{ q.customer_name }}</strong> ({{ category_label }})</div>
+    {% if q.phone %}<div>{{ L.phone }}: {{ q.phone }}</div>{% endif %}
+    {% if q.email %}<div>{{ L.email }}: {{ q.email }}</div>{% endif %}
+    {% if customer_address %}<div>{{ customer_address }}</div>{% endif %}
+  </div>
+  <div class="info-cell" style="width:46%;">
+    <div class="info-heading">{{ L.system_overview }}:</div>
+    {% if q.system_capacity_kw %}
+      <div>{{ L.capacity }}: <strong>{{ q.system_capacity_kw }} kW</strong> ({{ system_type_label }})</div>
+    {% else %}
+      <div>{{ L.system_type }}: {{ system_type_label }}</div>
+    {% endif %}
+    {% if q.panel_wattage or q.number_of_panels %}
+      <div>{{ L.panels }}: {{ q.number_of_panels|default:"-" }} × {{ q.panel_wattage|default:"-" }} W</div>
+    {% endif %}
+    {% if q.inverter_capacity %}<div>{{ L.inverter }}: {{ q.inverter_capacity }}</div>{% endif %}
+    {% if q.estimated_monthly_generation %}<div>{{ L.est_gen }}: ~{{ q.estimated_monthly_generation }} kWh/{{ L.per_month }}*</div>{% endif %}
+    <div>{{ L.pricing_mode }}: {% if q.tax_mode == "inclusive" %}{{ L.tax_inclusive }}{% else %}{{ L.tax_exclusive }}{% endif %}</div>
+  </div>
+</div>
+
+<table class="items">
+  <thead>
+    <tr>
+      <th style="width:4%;">#</th>
+      <th style="width:26%;">{{ L.th_item }}</th>
+      <th style="width:19%;">{{ L.th_specs }}</th>
+      <th class="num" style="width:9%;">{{ L.th_qty }}</th>
+      <th class="num" style="width:12%;">{{ L.th_price }}</th>
+      <th class="num" style="width:9%;">{{ L.th_disc }}</th>
+      <th class="num" style="width:9%;">{{ L.th_gst }}</th>
+      <th class="num" style="width:12%;">{{ L.th_amt }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for it in items %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td>
+        <strong>{{ it.item_name }}</strong>
+        {% if it.meta %}<div class="small muted">{{ it.meta }}</div>{% endif %}
+      </td>
+      <td>{{ it.desc }}</td>
+      <td class="num">{{ it.qty }}</td>
+      <td class="num">{{ it.unit_price }}</td>
+      <td class="num">{{ it.discount }}</td>
+      <td class="num">{{ it.gst_rate }}{% if it.gst_amt %}<div class="small muted">{{ it.gst_amt }}</div>{% endif %}</td>
+      <td class="num"><strong>{{ it.line_total }}</strong></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="8" style="text-align:center;" class="muted">{{ L.no_items }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="summary-wrap">
+  <div class="tax-box">
+    <div style="font-weight:700;margin-bottom:3px;">{{ L.gst_summary }}</div>
+    {% for tb in tax_rows %}
+      <div class="small">{{ tb.tax_name }}: {{ L.taxable }} {{ tb.taxable }} | {{ L.tax }} {{ tb.tax }}</div>
+    {% empty %}
+      <div class="small muted">{{ L.no_gst }}</div>
+    {% endfor %}
+    {% if q.customer_notes %}
+      <div style="margin-top:8px;"><strong>{{ L.cust_notes }}:</strong> {{ q.customer_notes }}</div>
+    {% endif %}
+  </div>
+  <div class="fin-box">
+    <table class="fin">
+      <tr><td>{{ L.subtotal }}</td><td class="val">{{ fin.subtotal }}</td></tr>
+      {% if fin.item_disc %}<tr><td>{{ L.item_disc }}</td><td class="val">-{{ fin.item_disc }}</td></tr>{% endif %}
+      {% if fin.add_disc %}<tr><td>{{ L.add_disc }}</td><td class="val">-{{ fin.add_disc }}</td></tr>{% endif %}
+      <tr><td>{{ L.taxable }}</td><td class="val">{{ fin.taxable }}</td></tr>
+      <tr><td>{{ L.total_gst }}</td><td class="val">{{ fin.total_gst }}</td></tr>
+      {% if fin.add_charges %}<tr><td>{{ L.add_charges }}</td><td class="val">{{ fin.add_charges }}</td></tr>{% endif %}
+      {% if fin.transport %}<tr><td>{{ L.transport }}</td><td class="val">{{ fin.transport }}</td></tr>{% endif %}
+      <tr class="grand"><td>{{ L.grand_total }}</td><td class="val">{{ fin.grand_total }}</td></tr>
+      {% if fin.has_advance %}
+        <tr><td>{{ L.advance }}</td><td class="val">{{ fin.advance }}</td></tr>
+        <tr class="balance"><td>{{ L.balance }}</td><td class="val">{{ fin.balance }}</td></tr>
+      {% endif %}
+    </table>
+  </div>
+</div>
+
+{% if show_subsidy %}
+<div class="subsidy-box">
+  <div class="subsidy-title">{{ subsidy.scheme_name }} — {{ L.sub_heading }}</div>
+  {% if subsidy.status %}<div><strong>{{ L.sub_status }}:</strong> {{ subsidy.status }} ({{ subsidy.verified_txt }})</div>{% endif %}
+  {% if subsidy.rates %}<div><strong>{{ L.sub_rates }}:</strong> {{ subsidy.rates }}</div>{% endif %}
+  {% if subsidy.eligible %}
+    <div><strong>{{ L.sub_est }}:</strong> <strong>{{ subsidy.amount }}</strong></div>
+  {% else %}
+    <div><strong>{{ L.sub_not_elig }} ({{ subsidy.zero }})</strong></div>
+  {% endif %}
+  {% if subsidy.note %}<div><strong>{{ L.sub_elig_note }}:</strong> {{ subsidy.note }}</div>{% endif %}
+  {% if subsidy.vendor %}<div><strong>{{ L.sub_vendor }}:</strong> {{ subsidy.vendor }}</div>{% endif %}
+  <div><strong>{{ L.sub_portal }}:</strong> {{ subsidy.portal_url }}</div>
+  <div style="margin-top:3px;"><strong>{{ L.sub_important }}</strong></div>
+  <div class="small muted" style="margin-top:2px;">{{ subsidy.disclaimer }}</div>
+</div>
+{% endif %}
+
+{% for heading, body in term_blocks %}
+<div class="term-block">
+  <div class="term-heading">{{ heading }}</div>
+  <p class="term-body">{{ body }}</p>
+</div>
+{% endfor %}
+
+<div class="sig-grid">
+  <div class="sig-cell">
+    <div><strong>{{ L.cust_accept }}</strong></div>
+    <div class="sig-space"></div>
+    <div class="small muted">{{ L.sig_date }}</div>
+  </div>
+  <div class="sig-cell">
+    <div><strong>{{ L.for_biz }} {{ q.snapshot_business_name|default:"SOLAR HEIGHTS" }}</strong></div>
+    {% if sig_data_uri %}
+      <img src="{{ sig_data_uri }}" class="sig-img" alt="Signature">
+    {% else %}
+      <div class="sig-space"></div>
+    {% endif %}
+    <div class="small muted">
+      {% if q.snapshot_signatory_name %}{{ q.snapshot_signatory_name }}<br>{% endif %}
+      <em>{{ sig_title|default:q.snapshot_signatory_title|default:L.auth_sig }}</em>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

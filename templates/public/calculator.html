@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% load solar_tags %}
-{% block title %}Solar Savings Calculator | {{ site_settings.business_name }}{% endblock %}
+{% block title %}{% tr "calc_title" %} | {{ site_settings.business_name }}{% endblock %}
 {% block content %}
 <section class="page-banner">
   <div class="container">
-    <h1>Solar Savings Calculator</h1>
-    <p>Estimate recommended solar system size, generation, cost, savings, and payback period.</p>
+    <h1>{% tr "calc_title" %}</h1>
+    <p>{% tr "calc_sub" %}</p>
   </div>
 </section>
 
@@ -14,41 +14,41 @@
     <div class="row g-4">
       <div class="col-lg-5">
         <div class="solar-card p-4">
-          <h4 class="mb-3">Enter Electricity Details</h4>
+          <h4 class="mb-3">{% tr "calc_input_heading" %}</h4>
           <form method="post" id="solar-calc-form" novalidate>
             {% csrf_token %}
             {% if form.non_field_errors %}
               <div class="alert alert-danger small">{{ form.non_field_errors }}</div>
             {% endif %}
             <div class="mb-3">
-              <label class="form-label fw-semibold">{{ form.monthly_bill.label }}</label>
+              <label class="form-label fw-semibold">{% tr "calc_bill_label" %}</label>
               {{ form.monthly_bill }}
-              <div class="form-text">Enter either monthly bill OR monthly consumption units.</div>
+              <div class="form-text">{% tr "calc_bill_help" %}</div>
             </div>
             <div class="mb-3">
-              <label class="form-label fw-semibold">{{ form.monthly_consumption_kwh.label }}</label>
+              <label class="form-label fw-semibold">{% tr "calc_units_label" %}</label>
               {{ form.monthly_consumption_kwh }}
             </div>
             <div class="mb-3">
-              <label class="form-label fw-semibold">{{ form.tariff_per_unit.label }}</label>
+              <label class="form-label fw-semibold">{% tr "calc_tariff_label" %}</label>
               {{ form.tariff_per_unit }}
             </div>
             <div class="row g-3 mb-3">
               <div class="col-6">
-                <label class="form-label fw-semibold">{{ form.customer_category.label }}</label>
+                <label class="form-label fw-semibold">{% tr "calc_category_label" %}</label>
                 {{ form.customer_category }}
               </div>
               <div class="col-6">
-                <label class="form-label fw-semibold">{{ form.system_type.label }}</label>
+                <label class="form-label fw-semibold">{% tr "calc_system_type_label" %}</label>
                 {{ form.system_type }}
               </div>
             </div>
             <div class="mb-3">
-              <label class="form-label fw-semibold">{{ form.location.label }}</label>
+              <label class="form-label fw-semibold">{% tr "calc_location_label" %}</label>
               {{ form.location }}
             </div>
             <button type="submit" class="btn btn-solar-primary w-100 py-2">
-              <i class="bi bi-calculator me-1"></i>Calculate Solar Estimate
+              <i class="bi bi-calculator me-1"></i>{% tr "calc_submit" %}
             </button>
           </form>
         </div>
@@ -58,45 +58,45 @@
         {% if result %}
         <div class="solar-card p-4">
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-            <h4 class="mb-0">Estimated Solar Recommendation</h4>
-            <span class="badge bg-primary-subtle text-primary fs-6">{{ result.recommended_capacity_kw }} kW System</span>
+            <h4 class="mb-0">{% tr "calc_result_heading" %}</h4>
+            <span class="badge bg-primary-subtle text-primary fs-6">{{ result.recommended_capacity_kw }} kW {% tr "calc_system_badge" %}</span>
           </div>
 
           <div class="row g-3 mb-4">
             <div class="col-6 col-md-4">
               <div class="calc-metric">
                 <div class="val">{{ result.recommended_capacity_kw }} kW</div>
-                <div class="lbl">Recommended Capacity</div>
+                <div class="lbl">{% tr "calc_rec_cap" %}</div>
               </div>
             </div>
             <div class="col-6 col-md-4">
               <div class="calc-metric">
                 <div class="val">{{ result.number_of_panels }}</div>
-                <div class="lbl">Approx. Panels ({{ result.panel_wattage }}W)</div>
+                <div class="lbl">{% tr "calc_panels" %} ({{ result.panel_wattage }}W)</div>
               </div>
             </div>
             <div class="col-6 col-md-4">
               <div class="calc-metric">
                 <div class="val">{{ result.monthly_generation_kwh }}</div>
-                <div class="lbl">Est. Monthly Units (kWh)</div>
+                <div class="lbl">{% tr "calc_monthly_gen" %}</div>
               </div>
             </div>
             <div class="col-6 col-md-4">
               <div class="calc-metric">
                 <div class="val">{{ result.estimated_installation_cost|inr }}</div>
-                <div class="lbl">Est. Installation Cost</div>
+                <div class="lbl">{% tr "calc_est_cost" %}</div>
               </div>
             </div>
             <div class="col-6 col-md-4">
               <div class="calc-metric">
                 <div class="val text-success">{{ result.estimated_monthly_savings|inr }}</div>
-                <div class="lbl">Est. Monthly Savings</div>
+                <div class="lbl">{% tr "calc_monthly_sav" %}</div>
               </div>
             </div>
             <div class="col-6 col-md-4">
               <div class="calc-metric">
                 <div class="val text-success">{{ result.estimated_annual_savings|inr }}</div>
-                <div class="lbl">Est. Annual Net Savings</div>
+                <div class="lbl">{% tr "calc_annual_sav" %}</div>
               </div>
             </div>
           </div>
@@ -104,16 +104,16 @@
           <div class="row g-3 mb-3">
             <div class="col-md-6">
               <div class="p-3 rounded-3 bg-solar-surface border">
-                <div class="small text-muted">Approx. Payback Period</div>
+                <div class="small text-muted">{% tr "calc_payback" %}</div>
                 <div class="fw-bold fs-5 text-solar-primary">
-                  {% if result.payback_years %}{{ result.payback_years }} Years{% else %}N/A{% endif %}
+                  {% if result.payback_years %}{{ result.payback_years }} {% tr "calc_years" %}{% else %}N/A{% endif %}
                 </div>
               </div>
             </div>
             <div class="col-md-6">
               <div class="p-3 rounded-3 bg-solar-surface border">
-                <div class="small text-muted">Approx. Shade-Free Roof Area</div>
-                <div class="fw-bold fs-5 text-solar-primary">~{{ result.roof_area_sqft }} sq. ft.</div>
+                <div class="small text-muted">{% tr "calc_roof_area" %}</div>
+                <div class="fw-bold fs-5 text-solar-primary">~{{ result.roof_area_sqft }} {% tr "calc_sqft" %}</div>
               </div>
             </div>
           </div>
@@ -123,41 +123,40 @@
             <div class="card-body p-3 small">
               <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
                 <h6 class="fw-bold text-solar-primary mb-0">
-                  <i class="bi bi-patch-check me-1"></i>{{ result.subsidy.scheme_name }} (Optional Estimate)
+                  <i class="bi bi-patch-check me-1"></i>{{ result.subsidy.scheme_name }} ({% tr "optional" %})
                 </h6>
                 <span class="badge {% if result.subsidy.is_scheme_verified %}bg-primary{% else %}bg-secondary{% endif %}">
                   {% if result.subsidy.is_scheme_verified %}
                     {{ result.subsidy.scheme_status_display }}
                   {% else %}
-                    Pending Verification
+                    {% tr "calc_pending_verify" %}
                   {% endif %}
                 </span>
               </div>
 
               {% if result.subsidy.eligible_category and result.subsidy.estimated_amount is not None %}
                 <div class="fs-5 fw-bold text-solar-primary mb-1">
-                  Estimated Subsidy (Separate): {{ result.subsidy.estimated_amount|inr }}
+                  {% tr "calc_subsidy_separate" %}: {{ result.subsidy.estimated_amount|inr }}
                 </div>
-                <div class="text-muted mb-1"><strong>Configured Slabs:</strong> {{ result.subsidy.rate_summary }}</div>
+                <div class="text-muted mb-1"><strong>{% tr "sub_slabs_label" %}:</strong> {{ result.subsidy.rate_summary }}</div>
               {% else %}
-                <div class="fw-bold text-danger mb-1">Estimated PM Surya Ghar CFA: Not Eligible (₹0.00)</div>
+                <div class="fw-bold text-danger mb-1">{% tr "calc_subsidy_not_eligible" %}</div>
               {% endif %}
 
               <div class="text-muted mb-2">{{ result.subsidy.eligibility_reason }}</div>
               <div class="text-muted mb-2">
-                <strong>Important:</strong> Subsidy is an estimate only (NOT a guarantee) and is
-                <strong>NOT deducted</strong> from the estimated installation cost, savings, or payback shown above.
+                <strong>{% tr "sub_notice" %}:</strong> {% tr "calc_subsidy_important" %}
               </div>
               <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <span class="text-muted" style="font-size:0.75rem;">
                   {% if result.subsidy.is_scheme_verified and result.subsidy.last_verified_date %}
-                    Last verified: {{ result.subsidy.last_verified_date }}
+                    {% tr "calc_last_verified" %}: {{ result.subsidy.last_verified_date }}
                   {% else %}
-                    Scheme details pending admin verification against official portal.
+                    {% tr "sub_pending_admin" %}
                   {% endif %}
                 </span>
                 <a href="{{ result.subsidy.official_portal_url }}" target="_blank" rel="noopener" class="fw-semibold text-solar-primary">
-                  Official Portal <i class="bi bi-box-arrow-up-right ms-1"></i>
+                  {% tr "calc_official_portal" %} <i class="bi bi-box-arrow-up-right ms-1"></i>
                 </a>
               </div>
             </div>
@@ -169,21 +168,21 @@
           </div>
 
           <div class="small text-muted mb-3">
-            <strong>Calculation Assumptions:</strong>
-            Avg. generation {{ result.assumptions.avg_daily_generation_per_kw }} kWh/kW/day,
-            efficiency {{ result.assumptions.system_efficiency_percent }}%,
-            annual maintenance {{ result.assumptions.annual_maintenance_percent }}%.
+            <strong>{% tr "calc_assumptions_lbl" %}:</strong>
+            {{ result.assumptions.avg_daily_generation_per_kw }} kWh/kW/day,
+            {{ result.assumptions.system_efficiency_percent }}%,
+            {{ result.assumptions.annual_maintenance_percent }}%.
           </div>
 
           <div class="d-flex flex-wrap gap-2">
             {% if modules.quote %}
-            <a href="{% url 'leads:quote' %}?source=solar_calculator&customer_category={{ result.inputs.customer_category }}&required_capacity_kw={{ result.recommended_capacity_kw }}&monthly_electricity_bill={{ result.inputs.monthly_bill }}&monthly_consumption_kwh={{ result.inputs.monthly_consumption_kwh }}" class="btn btn-solar-secondary">
-              <i class="bi bi-file-earmark-text me-1"></i>Get Official Quotation
+            <a href="{% lurl 'leads:quote' %}?source=solar_calculator&customer_category={{ result.inputs.customer_category }}&required_capacity_kw={{ result.recommended_capacity_kw }}&monthly_electricity_bill={{ result.inputs.monthly_bill }}&monthly_consumption_kwh={{ result.inputs.monthly_consumption_kwh }}" class="btn btn-solar-secondary">
+              <i class="bi bi-file-earmark-text me-1"></i>{% tr "calc_get_quote" %}
             </a>
             {% endif %}
             {% if site_whatsapp_url %}
             <a href="{{ site_whatsapp_url }}" target="_blank" rel="noopener" data-wa-enquiry data-wa-requirement="Solar Calculator Enquiry" data-wa-capacity="{{ result.recommended_capacity_kw }}" class="btn btn-whatsapp">
-              <i class="bi bi-whatsapp me-1"></i>Discuss on WhatsApp
+              <i class="bi bi-whatsapp me-1"></i>{% tr "calc_discuss_wa" %}
             </a>
             {% endif %}
           </div>
@@ -191,9 +190,9 @@
         {% else %}
         <div class="solar-card p-5 text-center bg-solar-surface d-flex flex-column justify-content-center">
           <i class="bi bi-sun text-solar-secondary mb-3" style="font-size:3.5rem;"></i>
-          <h4>See Your Estimated Solar Savings</h4>
-          <p class="text-muted mb-3">Enter your monthly electricity bill or unit consumption on the left to calculate a tailored system estimate using our backend calculation engine.</p>
-          <p class="small text-muted mb-0"><i class="bi bi-shield-check me-1"></i>All assumptions are managed transparently by the administrator.</p>
+          <h4>{% tr "calc_empty_heading" %}</h4>
+          <p class="text-muted mb-3">{% tr "calc_empty_desc" %}</p>
+          <p class="small text-muted mb-0"><i class="bi bi-shield-check me-1"></i>{% tr "calc_empty_note" %}</p>
         </div>
         {% endif %}
       </div>

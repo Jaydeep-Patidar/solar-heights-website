@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% load solar_tags %}
 {% block title %}{{ page_title }} | {{ site_settings.business_name }}{% endblock %}
 {% block content %}
 <section class="page-banner">
   <div class="container">
     <nav aria-label="breadcrumb" class="mb-2">
       <ol class="breadcrumb small mb-0">
-        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-white-50">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% lurl 'core:home' %}" class="text-white-50">{% tr "nav_home" %}</a></li>
         <li class="breadcrumb-item active text-white" aria-current="page">{{ page_title }}</li>
       </ol>
     </nav>
@@ -16,7 +17,7 @@
       </div>
       {% if last_updated %}
       <span class="legal-updated-badge">
-        <i class="bi bi-calendar3 me-1"></i>Last Updated: {{ last_updated }}
+        <i class="bi bi-calendar3 me-1"></i>{% tr "legal_last_updated" %}: {{ last_updated }}
       </span>
       {% endif %}
     </div>
@@ -27,14 +28,14 @@
   <div class="container">
     <!-- Legal Pages Switcher -->
     <div class="d-flex flex-wrap gap-2 mb-4">
-      <a href="{% url 'core:privacy' %}" class="btn btn-sm {% if page_type == 'privacy' %}btn-solar-primary{% else %}btn-outline-secondary{% endif %}">
-        <i class="bi bi-shield-lock me-1"></i>Privacy Policy
+      <a href="{% lurl 'core:privacy' %}" class="btn btn-sm {% if page_type == 'privacy' %}btn-solar-primary{% else %}btn-outline-secondary{% endif %}">
+        <i class="bi bi-shield-lock me-1"></i>{% tr "nav_privacy" %}
       </a>
-      <a href="{% url 'core:terms' %}" class="btn btn-sm {% if page_type == 'terms' %}btn-solar-primary{% else %}btn-outline-secondary{% endif %}">
-        <i class="bi bi-file-earmark-text me-1"></i>Terms &amp; Conditions
+      <a href="{% lurl 'core:terms' %}" class="btn btn-sm {% if page_type == 'terms' %}btn-solar-primary{% else %}btn-outline-secondary{% endif %}">
+        <i class="bi bi-file-earmark-text me-1"></i>{% tr "nav_terms" %}
       </a>
-      <a href="{% url 'core:disclaimer' %}" class="btn btn-sm {% if page_type == 'disclaimer' %}btn-solar-primary{% else %}btn-outline-secondary{% endif %}">
-        <i class="bi bi-info-circle me-1"></i>Disclaimer
+      <a href="{% lurl 'core:disclaimer' %}" class="btn btn-sm {% if page_type == 'disclaimer' %}btn-solar-primary{% else %}btn-outline-secondary{% endif %}">
+        <i class="bi bi-info-circle me-1"></i>{% tr "nav_disclaimer" %}
       </a>
     </div>
 
@@ -43,7 +44,7 @@
       <div class="col-lg-3 d-none d-lg-block">
         <div class="solar-card p-3 h-auto sticky-lg-top legal-toc-card" style="top:96px;">
           <div class="text-uppercase fw-bold small text-solar-primary mb-2 pb-2 border-bottom" style="letter-spacing:0.06em;">
-            <i class="bi bi-list-ul me-1"></i>On This Page
+            <i class="bi bi-list-ul me-1"></i>{% tr "legal_on_this_page" %}
           </div>
           <nav class="legal-toc" aria-label="Table of contents">
             {% for item in legal_toc %}
@@ -59,13 +60,13 @@
           {% if has_content %}
             {{ legal_html }}
           {% else %}
-            <p class="text-muted mb-0">Content is being updated by the site administrator.</p>
+            <p class="text-muted mb-0">{% tr "legal_updating" %}</p>
           {% endif %}
 
           <div class="legal-help-box mt-4">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
               <div>
-                <h6 class="fw-bold text-solar-primary mb-1">Questions about this {{ page_title|lower }}?</h6>
+                <h6 class="fw-bold text-solar-primary mb-1">{% tr "legal_questions" %}</h6>
                 <p class="small text-muted mb-0">
                   {{ site_settings.business_name }}
                   {% if site_settings.phone_number %} &bull; <a href="tel:{{ site_settings.phone_number }}">{{ site_settings.phone_number }}</a>{% endif %}
@@ -73,8 +74,8 @@
                 </p>
               </div>
               {% if modules.contact %}
-              <a href="{% url 'leads:contact' %}" class="btn btn-sm btn-solar-primary text-nowrap">
-                <i class="bi bi-envelope me-1"></i>Contact Us
+              <a href="{% lurl 'leads:contact' %}" class="btn btn-sm btn-solar-primary text-nowrap">
+                <i class="bi bi-envelope me-1"></i>{% tr "nav_contact" %}
               </a>
               {% endif %}
             </div>

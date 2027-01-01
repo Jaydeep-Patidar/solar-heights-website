@@ -1,5 +1,6 @@
 from django import forms
 
+from apps.core.translations import normalize_lang, tr
 from .models import SolarCalculatorSettings
 
 
@@ -53,12 +54,30 @@ class SolarCalculatorInputForm(forms.Form):
         label="Location (Optional)",
     )
 
+    def __init__(self, *args, lang="en", **kwargs):
+        super().__init__(*args, **kwargs)
+        self._lang = normalize_lang(lang)
+        if self._lang == "hi":
+            self.fields["monthly_bill"].widget.attrs["placeholder"] = tr("calc_ph_bill", "hi")
+            self.fields["monthly_consumption_kwh"].widget.attrs["placeholder"] = tr("calc_ph_units", "hi")
+            self.fields["location"].widget.attrs["placeholder"] = tr("calc_ph_city", "hi")
+            self.fields["customer_category"].choices = [
+                ("residential", tr("cat_residential", "hi")),
+                ("commercial", tr("cat_commercial", "hi")),
+                ("industrial", tr("cat_industrial", "hi")),
+            ]
+            self.fields["system_type"].choices = [
+                ("on_grid", tr("sys_on_grid_long", "hi")),
+                ("off_grid", tr("sys_off_grid_long", "hi")),
+                ("hybrid", tr("sys_hybrid_long", "hi")),
+            ]
+
     def clean(self):
         cleaned = super().clean()
         bill = cleaned.get("monthly_bill")
         units = cleaned.get("monthly_consumption_kwh")
         if (bill is None or bill <= 0) and (units is None or units <= 0):
-            raise forms.ValidationError("Please enter either your monthly electricity bill or monthly consumption (units/kWh).")
+            raise forms.ValidationError(tr("calc_err_required", self._lang))
         return cleaned
 
 

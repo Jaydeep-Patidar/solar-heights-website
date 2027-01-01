@@ -6,7 +6,7 @@
   <div class="dash-card-header"><h6 class="mb-0 fw-bold">Submitted Contact Enquiries</h6></div>
   <div class="table-responsive">
     <table class="table table-hover mb-0 small">
-      <thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Email</th><th>Subject</th><th>Message</th></tr></thead>
+      <thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Email</th><th>Lang</th><th>Subject</th><th>Message</th></tr></thead>
       <tbody>
         {% for e in page_obj %}
         <tr>
@@ -14,11 +14,12 @@
           <td class="fw-semibold">{{ e.customer_name }}</td>
           <td>{{ e.phone }}</td>
           <td>{{ e.email|default:"-" }}</td>
+          <td>{% if e.language == "hi" %}<span class="badge bg-info-subtle text-dark border">हिंदी</span>{% else %}<span class="badge bg-light text-muted border">EN</span>{% endif %}</td>
           <td>{{ e.subject|default:"-" }}</td>
           <td>{{ e.message|truncatewords:20 }}</td>
         </tr>
         {% empty %}
-        <tr><td colspan="6" class="text-center text-muted py-4">No enquiries yet.</td></tr>
+        <tr><td colspan="7" class="text-center text-muted py-4">No enquiries yet.</td></tr>
         {% endfor %}
       </tbody>
     </table>

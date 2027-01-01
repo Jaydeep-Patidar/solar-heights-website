@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 {% load solar_tags %}
-{% block title %}{{ product.meta_title|default:product.name }} | {{ site_settings.business_name }}{% endblock %}
+{% block title %}{% if is_hi %}{% loc_field product "name" %}{% else %}{{ product.meta_title|default:product.name }}{% endif %} | {{ site_settings.business_name }}{% endblock %}
 {% if product.meta_description %}{% block meta_description %}{{ product.meta_description }}{% endblock %}{% endif %}
 {% block content %}
 <section class="page-banner">
   <div class="container">
     <nav aria-label="breadcrumb" class="mb-2">
       <ol class="breadcrumb small mb-0">
-        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-white-50">Home</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'cms:product_list' %}" class="text-white-50">Products</a></li>
-        <li class="breadcrumb-item active text-white">{{ product.name }}</li>
+        <li class="breadcrumb-item"><a href="{% lurl 'core:home' %}" class="text-white-50">{% tr "nav_home" %}</a></li>
+        <li class="breadcrumb-item"><a href="{% lurl 'cms:product_list' %}" class="text-white-50">{% tr "nav_products" %}</a></li>
+        <li class="breadcrumb-item active text-white">{% loc_field product "name" %}</li>
       </ol>
     </nav>
-    <h1>{{ product.name }}</h1>
-    <p>{% if product.brand %}{{ product.brand }}{% endif %}{% if product.model_number %} &bull; Model: {{ product.model_number }}{% endif %}</p>
+    <h1>{% loc_field product "name" %}</h1>
+    <p>{% if product.brand %}{{ product.brand }}{% endif %}{% if product.model_number %} &bull; {% tr "product_model" %}: {{ product.model_number }}{% endif %}</p>
   </div>
 </section>
 
@@ -39,7 +39,7 @@
               </button>
               <span class="product-gallery-badge product-gallery-counter" id="galleryCounter">1 / {{ gallery_images|length }}</span>
               {% endif %}
-              <span class="product-gallery-badge product-gallery-zoom-hint"><i class="bi bi-zoom-in me-1"></i>Zoom</span>
+              <span class="product-gallery-badge product-gallery-zoom-hint"><i class="bi bi-zoom-in me-1"></i>{% tr "zoom" %}</span>
             </div>
           {% else %}
             <div class="p-5 bg-solar-surface rounded-3 text-center"><i class="bi bi-box-seam text-muted" style="font-size:4rem;"></i></div>
@@ -96,22 +96,24 @@
 
       <div class="col-lg-6">
         <div class="d-flex gap-2 mb-3">
-          {% if product.category %}<span class="badge bg-primary-subtle text-primary">{{ product.category.name }}</span>{% endif %}
-          <span class="badge bg-secondary-subtle text-dark">{{ product.get_availability_display }}</span>
+          {% if product.category %}<span class="badge bg-primary-subtle text-primary">{% loc_field product.category "name" %}</span>{% endif %}
+          <span class="badge bg-secondary-subtle text-dark">{% with av_key="avail_"|add:product.availability %}{% tr av_key product.get_availability_display %}{% endwith %}</span>
         </div>
         <h3 class="text-solar-primary mb-3">
-          {% if product.price %}{{ product.price|inr }} <span class="fs-6 text-muted fw-normal">/ {{ product.unit|default:"unit" }}</span>{% else %}Request Best Price{% endif %}
+          {% if product.price %}{{ product.price|inr }} <span class="fs-6 text-muted fw-normal">/ {{ product.unit|default:"unit" }}</span>{% else %}{% tr "request_best_price" %}{% endif %}
         </h3>
-        <p class="text-muted">{{ product.description|default:product.short_description|linebreaksbr }}</p>
+        {% loc_field product "description" as p_desc %}
+        {% loc_field product "short_description" as p_short %}
+        <p class="text-muted">{{ p_desc|default:p_short|linebreaksbr }}</p>
 
         {% if product.warranty_details %}
         <div class="p-3 bg-solar-surface rounded-3 border mb-3 small">
-          <strong><i class="bi bi-shield-check text-solar-accent me-1"></i>Warranty:</strong> {{ product.warranty_details }}
+          <strong><i class="bi bi-shield-check text-solar-accent me-1"></i>{% tr "product_warranty" %}:</strong> {% loc_field product "warranty_details" %}
         </div>
         {% endif %}
 
         {% if product.specs_list %}
-        <h5 class="mt-4 mb-2">Technical Specifications</h5>
+        <h5 class="mt-4 mb-2">{% tr "product_specs" %}</h5>
         <table class="table table-sm table-bordered">
           <tbody>
             {% for k, v in product.specs_list %}
@@ -128,11 +130,11 @@
           {% wa_contextual "Hello, I would like price & availability for "|add:product.name as p_wa %}
           {% if p_wa %}
           <a href="{{ p_wa }}" target="_blank" rel="noopener" data-wa-enquiry data-wa-requirement="Solar Panel" data-wa-product-id="{{ product.pk }}" class="btn btn-whatsapp btn-lg">
-            <i class="bi bi-whatsapp me-1"></i>WhatsApp Enquiry
+            <i class="bi bi-whatsapp me-1"></i>{% tr "btn_wa_enquiry" %}
           </a>
           {% endif %}
           {% if modules.quote %}
-          <a href="{% url 'leads:quote' %}" class="btn btn-solar-secondary btn-lg">Request Quote</a>
+          <a href="{% lurl 'leads:quote' %}" class="btn btn-solar-secondary btn-lg">{% tr "btn_request_quote" %}</a>
           {% endif %}
         </div>
       </div>

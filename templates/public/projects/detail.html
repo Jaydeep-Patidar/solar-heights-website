@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% load solar_tags %}
-{% block title %}{{ project.title }} | {{ site_settings.business_name }}{% endblock %}
+{% block title %}{% loc_field project "title" %} | {{ site_settings.business_name }}{% endblock %}
 {% block content %}
 <section class="page-banner">
   <div class="container">
-    <h1>{{ project.title }}</h1>
-    <p>{{ project.get_project_category_display }} &bull; {{ project.get_installation_type_display }}{% if project.system_capacity_kw %} &bull; {{ project.system_capacity_kw }} kW{% endif %}</p>
+    <h1>{% loc_field project "title" %}</h1>
+    <p>{% with ck="cat_"|add:project.project_category %}{% tr ck project.get_project_category_display %}{% endwith %} &bull; {% with ik="inst_"|add:project.installation_type %}{% tr ik project.get_installation_type_display %}{% endwith %}{% if project.system_capacity_kw %} &bull; {{ project.system_capacity_kw }} kW{% endif %}</p>
   </div>
 </section>
 <section class="section-pad">
@@ -19,25 +19,25 @@
         </div>
       </div>
       {% empty %}
-      <div class="col-12"><div class="p-4 bg-solar-surface rounded-3 text-muted">No images uploaded for this project yet.</div></div>
+      <div class="col-12"><div class="p-4 bg-solar-surface rounded-3 text-muted">{% tr "projects_no_images" %}</div></div>
       {% endfor %}
     </div>
 
     <div class="solar-card p-4 h-auto">
       <div class="row g-3 mb-3">
-        {% if project.location %}<div class="col-md-3"><div class="small text-muted">Location</div><div class="fw-semibold">{{ project.location }}</div></div>{% endif %}
-        {% if project.system_capacity_kw %}<div class="col-md-3"><div class="small text-muted">Capacity</div><div class="fw-semibold">{{ project.system_capacity_kw }} kW</div></div>{% endif %}
-        <div class="col-md-3"><div class="small text-muted">Installation Type</div><div class="fw-semibold">{{ project.get_installation_type_display }}</div></div>
-        {% if project.completion_date %}<div class="col-md-3"><div class="small text-muted">Completion</div><div class="fw-semibold">{{ project.completion_date|date:"d M Y" }}</div></div>{% endif %}
+        {% if project.location %}<div class="col-md-3"><div class="small text-muted">{% tr "project_location" %}</div><div class="fw-semibold">{% loc_field project "location" %}</div></div>{% endif %}
+        {% if project.system_capacity_kw %}<div class="col-md-3"><div class="small text-muted">{% tr "project_capacity" %}</div><div class="fw-semibold">{{ project.system_capacity_kw }} kW</div></div>{% endif %}
+        <div class="col-md-3"><div class="small text-muted">{% tr "project_inst_type" %}</div><div class="fw-semibold">{% with ik="inst_"|add:project.installation_type %}{% tr ik project.get_installation_type_display %}{% endwith %}</div></div>
+        {% if project.completion_date %}<div class="col-md-3"><div class="small text-muted">{% tr "project_completion" %}</div><div class="fw-semibold">{{ project.completion_date|date:"d M Y" }}</div></div>{% endif %}
       </div>
-      {% if project.description %}<p class="text-muted mb-3">{{ project.description|linebreaksbr }}</p>{% endif %}
+      {% if project.description %}<p class="text-muted mb-3">{% loc_field project "description" as prj_desc %}{{ prj_desc|linebreaksbr }}</p>{% endif %}
       <div class="d-flex flex-wrap gap-2">
         {% wa_contextual "Hello, I saw your project '"|add:project.title|add:"' and would like a similar solar quote." as prj_wa %}
         {% if prj_wa %}
-        <a href="{{ prj_wa }}" target="_blank" rel="noopener" data-wa-enquiry data-wa-requirement="{% if project.project_category == 'residential' %}Residential Solar{% elif project.project_category == 'commercial' %}Commercial Solar{% elif project.project_category == 'industrial' %}Industrial Solar{% else %}Solar Installation{% endif %}" {% if project.system_capacity_kw %}data-wa-capacity="{{ project.system_capacity_kw }}"{% endif %} class="btn btn-whatsapp"><i class="bi bi-whatsapp me-1"></i>Enquire About Similar System</a>
+        <a href="{{ prj_wa }}" target="_blank" rel="noopener" data-wa-enquiry data-wa-requirement="{% if project.project_category == 'residential' %}Residential Solar{% elif project.project_category == 'commercial' %}Commercial Solar{% elif project.project_category == 'industrial' %}Industrial Solar{% else %}Solar Installation{% endif %}" {% if project.system_capacity_kw %}data-wa-capacity="{{ project.system_capacity_kw }}"{% endif %} class="btn btn-whatsapp"><i class="bi bi-whatsapp me-1"></i>{% tr "project_similar_wa" %}</a>
         {% endif %}
         {% if modules.quote %}
-        <a href="{% url 'leads:quote' %}" class="btn btn-solar-secondary">Request Quotation</a>
+        <a href="{% lurl 'leads:quote' %}" class="btn btn-solar-secondary">{% tr "btn_request_quote" %}</a>
         {% endif %}
       </div>
     </div>

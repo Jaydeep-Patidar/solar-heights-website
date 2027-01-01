@@ -14,11 +14,12 @@ def _require_module():
 
 def calculator_view(request):
     _require_module()
+    lang = getattr(request, "LANGUAGE_CODE", "en")
     cfg = SolarCalculatorSettings.get_solo()
     result = None
 
     if request.method == "POST":
-        form = SolarCalculatorInputForm(request.POST)
+        form = SolarCalculatorInputForm(request.POST, lang=lang)
         if form.is_valid():
             cd = form.cleaned_data
             try:
@@ -34,7 +35,7 @@ def calculator_view(request):
             except ValueError as exc:
                 form.add_error(None, str(exc))
     else:
-        form = SolarCalculatorInputForm(initial={"tariff_per_unit": cfg.default_electricity_tariff})
+        form = SolarCalculatorInputForm(initial={"tariff_per_unit": cfg.default_electricity_tariff}, lang=lang)
 
     return render(request, "public/calculator.html", {
         "form": form,

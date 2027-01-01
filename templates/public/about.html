@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% load solar_tags %}
-{% block title %}About Us | {{ site_settings.business_name }}{% endblock %}
+{% block title %}{% tr "nav_about" %} | {{ site_settings.business_name }}{% endblock %}
 {% block content %}
 <section class="page-banner">
   <div class="container">
-    <h1>About {{ site_settings.business_name }}</h1>
-    <p>{{ site_settings.business_type_label }} &bull; {{ site_settings.city }}, {{ site_settings.state }}</p>
+    <h1>{% tr "about_banner_title" %} {{ site_settings.business_name }}</h1>
+    <p>{% if is_hi and site_settings.business_type_label == "Solar Dealership" %}{% tr "biz_type_dealership" %}{% else %}{{ site_settings.business_type_label }}{% endif %} &bull; {{ site_settings.city }}, {{ site_settings.state }}</p>
   </div>
 </section>
 
@@ -13,12 +13,12 @@
   <div class="container">
     <div class="row g-5 align-items-center mb-5">
       <div class="col-lg-6">
-        <div class="section-eyebrow">Who We Are</div>
-        <h2 class="section-title">Company Introduction</h2>
-        <p class="text-muted">{{ business.about_intro|linebreaksbr }}</p>
-        <p class="small text-muted mt-3"><i class="bi bi-geo-alt-fill text-solar-primary me-1"></i><strong>Service Coverage:</strong> {{ business.service_coverage }}</p>
+        <div class="section-eyebrow">{% tr "about_eyebrow" %}</div>
+        <h2 class="section-title">{% tr "about_intro_heading" %}</h2>
+        <p class="text-muted">{% loc_field business "about_intro" as abt_txt %}{{ abt_txt|linebreaksbr }}</p>
+        <p class="small text-muted mt-3"><i class="bi bi-geo-alt-fill text-solar-primary me-1"></i><strong>{% tr "service_coverage" %}:</strong> {% loc_field business "service_coverage" %}</p>
         {% if modules.quote %}
-        <a href="{% url 'leads:quote' %}" class="btn btn-solar-primary mt-2">Request a Consultation</a>
+        <a href="{% lurl 'leads:quote' %}" class="btn btn-solar-primary mt-2">{% tr "btn_request_consultation" %}</a>
         {% endif %}
       </div>
       <div class="col-lg-6">
@@ -41,8 +41,8 @@
       <div class="col-md-6">
         <div class="solar-card p-4">
           <div class="icon-box"><i class="bi bi-bullseye"></i></div>
-          <h4>Our Mission</h4>
-          <p class="text-muted mb-0">{{ business.mission|linebreaksbr }}</p>
+          <h4>{% tr "about_mission" %}</h4>
+          <p class="text-muted mb-0">{% loc_field business "mission" as miss_txt %}{{ miss_txt|linebreaksbr }}</p>
         </div>
       </div>
       {% endif %}
@@ -50,8 +50,8 @@
       <div class="col-md-6">
         <div class="solar-card p-4">
           <div class="icon-box icon-box-accent"><i class="bi bi-eye"></i></div>
-          <h4>Our Vision</h4>
-          <p class="text-muted mb-0">{{ business.vision|linebreaksbr }}</p>
+          <h4>{% tr "about_vision" %}</h4>
+          <p class="text-muted mb-0">{% loc_field business "vision" as vis_txt %}{{ vis_txt|linebreaksbr }}</p>
         </div>
       </div>
       {% endif %}
@@ -59,9 +59,10 @@
       <div class="col-md-6">
         <div class="solar-card p-4">
           <div class="icon-box"><i class="bi bi-heart"></i></div>
-          <h4>Our Values</h4>
+          <h4>{% tr "about_values" %}</h4>
           <ul class="text-muted mb-0">
-            {% for v in business.values|split_lines %}<li>{{ v }}</li>{% endfor %}
+            {% loc_field business "values" as val_txt %}
+            {% for v in val_txt|split_lines %}<li>{{ v }}</li>{% endfor %}
           </ul>
         </div>
       </div>
@@ -70,8 +71,8 @@
       <div class="col-md-6">
         <div class="solar-card p-4">
           <div class="icon-box"><i class="bi bi-award"></i></div>
-          <h4>Business Expertise</h4>
-          <p class="text-muted mb-0">{{ business.expertise|linebreaksbr }}</p>
+          <h4>{% tr "about_expertise" %}</h4>
+          <p class="text-muted mb-0">{% loc_field business "expertise" as exp_txt %}{{ exp_txt|linebreaksbr }}</p>
         </div>
       </div>
       {% endif %}

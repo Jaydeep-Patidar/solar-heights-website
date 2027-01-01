@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Server Error{% endblock %}
+{% load solar_tags %}
+{% block title %}{% tr "err_500_title" %}{% endblock %}
 {% block content %}
 <section class="section-pad text-center">
   <div class="container py-5">
     <h1 class="display-1 fw-bold text-solar-primary">500</h1>
-    <h3 class="mb-3">Something went wrong</h3>
-    <p class="text-muted mb-4">An unexpected error occurred. Please try again later.</p>
-    <a href="/" class="btn btn-solar-primary">Back to Home</a>
+    <h3 class="mb-3">{% tr "err_500_title" %}</h3>
+    <p class="text-muted mb-4">{% tr "err_500_desc" %}</p>
+    <a href="{% lurl 'core:home' %}" class="btn btn-solar-primary">{% tr "err_back_home" %}</a>
   </div>
 </section>
 {% endblock %}

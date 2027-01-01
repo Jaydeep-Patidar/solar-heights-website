@@ -1,19 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Projects & Gallery | {{ site_settings.business_name }}{% endblock %}
+{% load solar_tags %}
+{% block title %}{% tr "nav_projects" %} | {{ site_settings.business_name }}{% endblock %}
 {% block content %}
 <section class="page-banner">
   <div class="container">
-    <h1>Completed Solar Projects</h1>
-    <p>Real installations across residential, commercial, and industrial customer segments.</p>
+    <h1>{% tr "projects_title" %}</h1>
+    <p>{% tr "projects_sub" %}</p>
   </div>
 </section>
 
 <section class="section-pad">
   <div class="container">
     <div class="d-flex flex-wrap gap-2 mb-4">
-      <a href="{% url 'cms:project_list' %}" class="btn btn-sm {% if not active_category %}btn-solar-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+      <a href="{% lurl 'cms:project_list' %}" class="btn btn-sm {% if not active_category %}btn-solar-primary{% else %}btn-outline-secondary{% endif %}">{% tr "btn_all" %}</a>
       {% for key, label in categories %}
-      <a href="?category={{ key }}" class="btn btn-sm {% if active_category == key %}btn-solar-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+      <a href="?category={{ key }}" class="btn btn-sm {% if active_category == key %}btn-solar-primary{% else %}btn-outline-secondary{% endif %}">{% with ck="cat_"|add:key %}{% tr ck label %}{% endwith %}</a>
       {% endfor %}
     </div>
 
@@ -24,7 +25,7 @@
           <div class="card-img-wrap">
             {% with img=project.primary_image %}
               {% if img %}
-                <img src="{{ img.image.url }}" alt="{{ project.title }}" loading="lazy">
+                <img src="{{ img.image.url }}" alt="{% loc_field project 'title' %}" loading="lazy">
               {% else %}
                 <i class="bi bi-images text-muted" style="font-size:2.8rem;"></i>
               {% endif %}
@@ -32,21 +33,21 @@
           </div>
           <div class="p-4 flex-grow-1 d-flex flex-column">
             <div class="d-flex gap-2 mb-2 flex-wrap">
-              <span class="badge bg-primary-subtle text-primary">{{ project.get_project_category_display }}</span>
-              <span class="badge bg-light text-dark border">{{ project.get_installation_type_display }}</span>
+              <span class="badge bg-primary-subtle text-primary">{% with ck="cat_"|add:project.project_category %}{% tr ck project.get_project_category_display %}{% endwith %}</span>
+              <span class="badge bg-light text-dark border">{% with ik="inst_"|add:project.installation_type %}{% tr ik project.get_installation_type_display %}{% endwith %}</span>
               {% if project.system_capacity_kw %}<span class="badge bg-warning-subtle text-dark">{{ project.system_capacity_kw }} kW</span>{% endif %}
             </div>
-            <h5 class="mb-1">{{ project.title }}</h5>
-            {% if project.location %}<p class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i>{{ project.location }}</p>{% endif %}
-            {% if project.completion_date %}<p class="small text-muted mb-3">Completed: {{ project.completion_date|date:"M Y" }}</p>{% endif %}
-            <a href="{% url 'cms:project_detail' project.slug %}" class="mt-auto fw-semibold text-solar-primary small">View Project Gallery <i class="bi bi-arrow-right"></i></a>
+            <h5 class="mb-1">{% loc_field project "title" %}</h5>
+            {% if project.location %}<p class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i>{% loc_field project "location" %}</p>{% endif %}
+            {% if project.completion_date %}<p class="small text-muted mb-3">{% tr "project_completion" %}: {{ project.completion_date|date:"M Y" }}</p>{% endif %}
+            <a href="{% lurl 'cms:project_detail' project.slug %}" class="mt-auto fw-semibold text-solar-primary small">{% tr "btn_view_project" %} <i class="bi bi-arrow-right"></i></a>
           </div>
         </div>
       </div>
       {% empty %}
       <div class="col-12 text-center py-5 text-muted">
         <i class="bi bi-images fs-1 mb-2 d-block"></i>
-        <p>Completed project photographs can be uploaded from Admin Dashboard &gt; Projects &amp; Gallery.</p>
+        <p>{% tr "projects_empty" %}</p>
       </div>
       {% endfor %}
     </div>

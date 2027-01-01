@@ -36,6 +36,7 @@ def lead_list_view(request):
     category = request.GET.get("category", "").strip()
     assigned = request.GET.get("assigned", "").strip()
     source = request.GET.get("source", "").strip()
+    language = request.GET.get("language", "").strip()
     sort = request.GET.get("sort", "-created_at").strip()
 
     if sort not in {"-created_at", "created_at", "customer_name", "next_follow_up_date", "status"}:
@@ -61,6 +62,8 @@ def lead_list_view(request):
             qs = qs.filter(assigned_to_id=assigned)
     if source:
         qs = qs.filter(enquiry_source=source)
+    if language in {"en", "hi"}:
+        qs = qs.filter(language=language)
 
     qs = qs.order_by(sort)
     paginator = Paginator(qs, 20)
@@ -75,10 +78,12 @@ def lead_list_view(request):
         "category": category,
         "assigned": assigned,
         "source": source,
+        "language": language,
         "sort": sort,
         "statuses": Lead.Status.choices,
         "categories": Lead.CustomerCategory.choices,
         "sources": Lead.Source.choices,
+        "languages": Lead.Language.choices,
         "staff": staff,
     })
 
@@ -244,17 +249,20 @@ def lead_export_csv_view(request):
     qs = _scoped_leads_qs(request.user)
     status = request.GET.get("status", "").strip()
     source = request.GET.get("source", "").strip()
+    language = request.GET.get("language", "").strip()
     if status:
         qs = qs.filter(status=status)
     if source:
         qs = qs.filter(enquiry_source=source)
+    if language in {"en", "hi"}:
+        qs = qs.filter(language=language)
 
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = 'attachment; filename="solar_leads.csv"'
     writer = csv.writer(response)
     writer.writerow([
         "Lead ID", "Customer Name", "Phone", "Email", "City", "Category", "Enquiry Type",
-        "Monthly Bill", "Monthly kWh", "Required kW", "Interested Service", "Interested Product",
+        "Language", "Monthly Bill", "Monthly kWh", "Required kW", "Interested Service", "Interested Product",
         "Requirement / Message", "Source", "Source Page URL", "Status",
         "Assigned To", "Next Follow-Up", "Created At",
     ])
@@ -267,6 +275,7 @@ def lead_export_csv_view(request):
             _csv_safe(lead.city),
             _csv_safe(lead.get_customer_category_display()),
             _csv_safe(lead.enquiry_type),
+            _csv_safe(lead.get_language_display()),
             lead.monthly_electricity_bill or "",
             lead.monthly_consumption_kwh or "",
             lead.required_capacity_kw or "",

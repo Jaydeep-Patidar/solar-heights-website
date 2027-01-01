@@ -39,7 +39,7 @@ class QuotationForm(forms.ModelForm):
     class Meta:
         model = Quotation
         fields = [
-            "lead", "tax_mode",
+            "lead", "language", "tax_mode",
             "customer_name", "phone", "email", "address", "city",
             "customer_category", "monthly_electricity_bill", "monthly_consumption_kwh",
             "quotation_date", "validity_date", "customer_notes",
@@ -59,6 +59,11 @@ class QuotationForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         _style(self)
+        if "language" in self.fields:
+            self.fields["language"].required = False
+
+    def clean_language(self):
+        return self.cleaned_data.get("language") or "en"
 
     def clean(self):
         cleaned = super().clean()

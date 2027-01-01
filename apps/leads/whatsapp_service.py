@@ -33,9 +33,28 @@ def _format_capacity(capacity_kw) -> str:
     return f"{text} kW" if text else ""
 
 
-def build_whatsapp_enquiry_message(lead, business_name: str = "Solar Heights") -> str:
+def build_whatsapp_enquiry_message(lead, business_name: str = "Solar Heights", lang: str | None = None) -> str:
     """Build the standardized Quick WhatsApp Enquiry message containing Lead ID."""
     biz = (business_name or "Solar Heights").strip()
+    active_lang = (lang or getattr(lead, "language", "en") or "en").strip().lower()
+    if active_lang.startswith("hi"):
+        lines = [
+            f"नमस्ते {biz},",
+            "",
+            "मैं सोलर समाधान के बारे में जानकारी लेना चाहता/चाहती हूँ।",
+            "",
+            f"नाम: {lead.customer_name}",
+            f"मोबाइल: {lead.phone}",
+        ]
+        if lead.enquiry_type:
+            lines.append(f"आवश्यकता: {lead.enquiry_type}")
+        lines.append(f"लीड आईडी (Lead ID): {lead.lead_code or f'#{lead.pk}'}")
+        lines.extend([
+            "",
+            "कृपया मुझसे संपर्क करें।",
+        ])
+        return "\n".join(lines)
+
     lines = [
         f"Hello {biz},",
         "",
@@ -54,9 +73,9 @@ def build_whatsapp_enquiry_message(lead, business_name: str = "Solar Heights") -
     return "\n".join(lines)
 
 
-def build_lead_whatsapp_redirect(lead, business_whatsapp_number: str, business_name: str = "Solar Heights") -> str:
+def build_lead_whatsapp_redirect(lead, business_whatsapp_number: str, business_name: str = "Solar Heights", lang: str | None = None) -> str:
     """Return a wa.me URL for the business WhatsApp number with prefilled lead details."""
-    msg = build_whatsapp_enquiry_message(lead, business_name=business_name)
+    msg = build_whatsapp_enquiry_message(lead, business_name=business_name, lang=lang)
     return build_whatsapp_url(business_whatsapp_number, msg)
 
 

@@ -9,6 +9,11 @@
       {{ lead.customer_name }}
       {% if lead.lead_code %}<span class="badge bg-light text-dark border font-monospace fs-6 ms-1">{{ lead.lead_code }}</span>{% endif %}
       <span class="badge {{ lead.status_badge_class }} fs-6 ms-1">{{ lead.get_status_display }}</span>
+      {% if lead.language == "hi" %}
+        <span class="badge bg-info-subtle text-dark border fs-6 ms-1">हिंदी (Hindi)</span>
+      {% else %}
+        <span class="badge bg-light text-muted border fs-6 ms-1">English</span>
+      {% endif %}
     </h4>
     <div class="small text-muted">
       <i class="bi bi-telephone me-1"></i>{{ lead.phone }}

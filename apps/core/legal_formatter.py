@@ -5,16 +5,40 @@ from django.utils.text import slugify
 
 
 def _substitute_business_placeholders(text: str, business=None) -> str:
-    """Replace common legal placeholders dynamically from BusinessSettings when available."""
+    """Replace common English & Hindi legal placeholders dynamically from BusinessSettings."""
     if not text or not business:
         return text or ""
+    biz_name = business.business_name or ""
+    email = business.email or ""
+    phone = business.phone_number or ""
+    address = business.address or ""
+    website = business.website_url or ""
     replacements = {
-        "[Your Business Name]": business.business_name or "",
-        "[BUSINESS NAME]": business.business_name or "",
-        "[Your Business Email]": business.email or "",
-        "[Your Business Phone Number]": business.phone_number or "",
-        "[Your Business Address]": business.address or "",
-        "[Your Website URL]": business.website_url or "",
+        # English placeholders
+        "[Your Business Name]": biz_name,
+        "[BUSINESS NAME]": biz_name,
+        "[Your Business Email]": email,
+        "[Your Business Phone Number]": phone,
+        "[Your Business Address]": address,
+        "[Your Website URL]": website,
+        # Hindi placeholders (with & without nukta variants)
+        "[आपका बिज़नेस नाम]": biz_name,
+        "[आपका बिजनेस नाम]": biz_name,
+        "[व्यवसाय का नाम]": biz_name,
+        "[आपका बिज़नेस ईमेल]": email,
+        "[आपका बिजनेस ईमेल]": email,
+        "[आपका ईमेल]": email,
+        "[आपका बिज़नेस फ़ोन नंबर]": phone,
+        "[आपका बिजनेस फोन नंबर]": phone,
+        "[आपका बिज़नेस फोन नंबर]": phone,
+        "[आपका फ़ोन नंबर]": phone,
+        "[आपका फोन नंबर]": phone,
+        "[आपका बिज़नेस पता]": address,
+        "[आपका बिजनेस पता]": address,
+        "[आपका पता]": address,
+        "[आपकी वेबसाइट का URL]": website,
+        "[आपकी वेबसाइट का यूआरएल]": website,
+        "[वेबसाइट का URL]": website,
     }
     out = text
     for placeholder, val in replacements.items():
@@ -77,7 +101,13 @@ def parse_legal_markdown(raw_content: str, page_title: str = "", business=None) 
             in_list = False
 
     def _unique_id(heading_text: str) -> str:
-        base = slugify(re.sub(r"^\d+\.\s*", "", heading_text)) or "section"
+        m_num = re.match(r"^(\d+)\.", heading_text.strip())
+        if m_num:
+            base = m_num.group(1)
+        else:
+            base = slugify(re.sub(r"^\d+\.\s*", "", heading_text), allow_unicode=False)
+            if not base:
+                base = slugify(re.sub(r"^\d+\.\s*", "", heading_text), allow_unicode=True) or "section"
         candidate = f"sec-{base}"
         idx = 2
         while candidate in seen_slugs:
@@ -86,7 +116,11 @@ def parse_legal_markdown(raw_content: str, page_title: str = "", business=None) 
         seen_slugs.add(candidate)
         return candidate
 
-    norm_title = (page_title or "").strip().lower().replace("&", "and")
+    def _norm_heading(txt: str) -> str:
+        cleaned = re.sub(r"\([^)]*\)", "", txt or "")
+        return re.sub(r"\s+", " ", cleaned.strip().lower().replace("&", "and").replace("एवं", "और"))
+
+    norm_title = _norm_heading(page_title)
 
     for raw_line in lines:
         line = raw_line.strip()
@@ -100,8 +134,12 @@ def parse_legal_markdown(raw_content: str, page_title: str = "", business=None) 
             html_parts.append('<hr class="legal-divider">')
             continue
 
-        # Extract "Last Updated: ..." line cleanly for banner badge
-        m_updated = re.match(r"^\*{0,2}Last\s+Updated\s*:\s*([^*]+?)\*{0,2}$", line, flags=re.IGNORECASE)
+        # Extract "Last Updated: ..." or Hindi "अंतिम अपडेट: ..." cleanly for banner badge
+        m_updated = re.match(
+            r"^\*{0,2}(?:Last\s+Updated|अंतिम\s+अपडेट)\s*[:：]\s*([^*]+?)\*{0,2}$",
+            line,
+            flags=re.IGNORECASE,
+        )
         if m_updated and not last_updated:
             _close_list()
             last_updated = m_updated.group(1).strip()
@@ -113,9 +151,9 @@ def parse_legal_markdown(raw_content: str, page_title: str = "", business=None) 
             _close_list()
             level = len(m_h.group(1))
             h_text = m_h.group(2).strip()
-            norm_h = h_text.lower().replace("&", "and")
-            # Skip duplicate top-level "# Privacy Policy" already shown in page banner
-            if not first_heading_skipped and level <= 2 and norm_h == norm_title:
+            norm_h = _norm_heading(h_text)
+            # Skip duplicate top-level "# Privacy Policy" / "# नियम और शर्तें" already shown in banner
+            if not first_heading_skipped and level <= 2 and (norm_h == norm_title or level == 1):
                 first_heading_skipped = True
                 continue
             first_heading_skipped = True
@@ -153,36 +191,47 @@ def parse_legal_markdown(raw_content: str, page_title: str = "", business=None) 
 
         _close_list()
 
-        # Skip unresolved "[Your Website URL]" style lines cleanly
-        if re.search(r"\[Your\s+[A-Za-z\s]+\]", line):
+        # Skip unresolved "[Your Website URL]" or Hindi "[आपकी वेबसाइट का URL]" lines cleanly
+        if re.search(r"\[(?:Your\s+[A-Za-z\s]+|आपक[ाी]\s+[^\]]+)\]", line):
             continue
 
         # Standalone bold subheading line (e.g., "**Personal Information**")
         m_sub = re.fullmatch(r"\*\*([^*]+)\*\*", line)
         if m_sub:
             inner = m_sub.group(1).strip()
+            inner_l = inner.lower()
             # Keep tagline/business title styled subtly instead of big heading
-            if inner.lower() in {"solar heights", "go with the sun"} or "go with the sun" in inner.lower():
+            if (
+                inner_l in {"solar heights", "go with the sun"}
+                or "go with the sun" in inner_l
+                or "सूर्य के साथ" in inner
+            ):
                 html_parts.append(f'<p class="legal-tagline-line">{escape(inner)}</p>')
             else:
                 html_parts.append(f'<h4 class="legal-sub-heading">{escape(inner)}</h4>')
             continue
 
-        # Auto-link key/value contact lines like "Email: foo@bar.com" / "Phone: 9589..."
-        m_kv = re.match(r"^(Email|Phone|Website|Address)\s*:\s*(.+)$", line, flags=re.IGNORECASE)
+        # Auto-link key/value contact lines (English & Hindi)
+        m_kv = re.match(
+            r"^\*{0,2}(Email|Phone|Website|Address|ईमेल|फ़ोन|फोन|वेबसाइट|पता)\*{0,2}\s*[:：]\s*(.+)$",
+            line,
+            flags=re.IGNORECASE,
+        )
         if m_kv:
-            key = m_kv.group(1).title()
-            val = m_kv.group(2).strip()
-            if key.lower() == "email" and "@" in val:
+            raw_key = m_kv.group(1)
+            key = raw_key.title() if raw_key.isascii() else raw_key
+            key_l = raw_key.lower()
+            val = m_kv.group(2).strip().strip("*")
+            if key_l in {"email", "ईमेल"} and "@" in val:
                 val_html = f'<a href="mailto:{escape(val)}">{escape(val)}</a>'
-            elif key.lower() == "phone":
+            elif key_l in {"phone", "फ़ोन", "फोन"}:
                 tel_clean = re.sub(r"[^\d+]", "", val)
                 val_html = f'<a href="tel:{escape(tel_clean)}">{escape(val)}</a>'
-            elif key.lower() == "website" and val.startswith(("http://", "https://")):
+            elif key_l in {"website", "वेबसाइट"} and val.startswith(("http://", "https://")):
                 val_html = f'<a href="{escape(val)}" target="_blank" rel="noopener noreferrer">{escape(val)}</a>'
             else:
                 val_html = escape(val)
-            html_parts.append(f'<p class="legal-contact-line"><strong>{key}:</strong> {val_html}</p>')
+            html_parts.append(f'<p class="legal-contact-line"><strong>{escape(key)}:</strong> {val_html}</p>')
             continue
 
         html_parts.append(f"<p>{_format_inline(line)}</p>")

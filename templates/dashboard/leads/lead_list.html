@@ -14,6 +14,10 @@
         <option value="">All Sources</option>
         {% for k, v in sources %}<option value="{{ k }}" {% if source == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
       </select>
+      <select name="language" class="form-select form-select-sm" style="width:125px;">
+        <option value="">All Lang</option>
+        {% for k, v in languages %}<option value="{{ k }}" {% if language == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+      </select>
       <select name="category" class="form-select form-select-sm" style="width:135px;">
         <option value="">All Segments</option>
         {% for k, v in categories %}<option value="{{ k }}" {% if category == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
@@ -28,7 +32,7 @@
       <button type="submit" class="btn btn-sm btn-outline-primary">Filter</button>
     </form>
     <div class="d-flex gap-2">
-      <a href="{% url 'dashboard:lead_export' %}?status={{ status }}&source={{ source }}" class="btn btn-sm btn-outline-success"><i class="bi bi-download me-1"></i>CSV</a>
+      <a href="{% url 'dashboard:lead_export' %}?status={{ status }}&source={{ source }}&language={{ language }}" class="btn btn-sm btn-outline-success"><i class="bi bi-download me-1"></i>CSV</a>
       <a href="{% url 'dashboard:lead_create' %}" class="btn btn-sm btn-primary">+ Add Lead</a>
     </div>
   </div>
@@ -47,6 +51,7 @@
           </td>
           <td>
             <a href="{% url 'dashboard:lead_detail' lead.pk %}" class="fw-semibold">{{ lead.customer_name }}</a>
+            {% if lead.language == "hi" %}<span class="badge bg-info-subtle text-dark border ms-1" title="Submitted in Hindi">हिंदी</span>{% else %}<span class="badge bg-light text-muted border ms-1" title="Submitted in English">EN</span>{% endif %}
             {% if lead.is_possible_duplicate %}<span class="badge bg-warning text-dark ms-1" title="Possible duplicate phone/email">Dup?</span>{% endif %}
             <div class="text-muted" style="font-size:0.75rem;">
               {% if lead.city %}{{ lead.city }}{% endif %}
@@ -90,9 +95,9 @@
   {% if page_obj.has_other_pages %}
   <div class="p-3 border-top">
     <nav><ul class="pagination pagination-sm justify-content-center mb-0">
-      {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&status={{ status }}&source={{ source }}&category={{ category }}&assigned={{ assigned }}">Prev</a></li>{% endif %}
+      {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&status={{ status }}&source={{ source }}&language={{ language }}&category={{ category }}&assigned={{ assigned }}">Prev</a></li>{% endif %}
       <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
-      {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ q }}&status={{ status }}&source={{ source }}&category={{ category }}&assigned={{ assigned }}">Next</a></li>{% endif %}
+      {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ q }}&status={{ status }}&source={{ source }}&language={{ language }}&category={{ category }}&assigned={{ assigned }}">Next</a></li>{% endif %}
     </ul></nav>
   </div>
   {% endif %}

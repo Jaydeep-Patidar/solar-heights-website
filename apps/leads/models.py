@@ -32,11 +32,17 @@ class LeadSequence(models.Model):
 
 
 class ContactEnquiry(models.Model):
+    LANGUAGE_CHOICES = [
+        ("en", "English"),
+        ("hi", "Hindi (हिंदी)"),
+    ]
+
     customer_name = models.CharField(max_length=150)
     phone = models.CharField(max_length=25, validators=[validate_phone_number])
     email = models.EmailField(blank=True)
     subject = models.CharField(max_length=200, blank=True)
     message = models.TextField()
+    language = models.CharField(max_length=5, choices=LANGUAGE_CHOICES, default="en", db_index=True)
     source_page = models.CharField(max_length=120, blank=True, default="contact")
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
@@ -77,7 +83,12 @@ class Lead(models.Model):
         REFERRAL = "referral", "Referral"
         OTHER = "other", "Other"
 
+    class Language(models.TextChoices):
+        EN = "en", "English"
+        HI = "hi", "Hindi (हिंदी)"
+
     lead_code = models.CharField(max_length=32, unique=True, null=True, blank=True, db_index=True)
+    language = models.CharField(max_length=5, choices=Language.choices, default=Language.EN, db_index=True)
     customer_name = models.CharField(max_length=150, db_index=True)
     phone = models.CharField(max_length=25, validators=[validate_phone_number], db_index=True)
     email = models.EmailField(blank=True, db_index=True)

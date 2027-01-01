@@ -14,6 +14,7 @@ from django.views.decorators.http import require_POST
 from apps.accounts.permissions import get_client_ip
 from apps.core.context_processors import get_modules_map
 from apps.core.models import BusinessSettings, EmailSettings
+from apps.core.translations import normalize_lang, tr
 from apps.core.utils import normalize_whatsapp_number, send_platform_email
 from .forms import PublicContactForm, PublicQuoteForm, WhatsAppEnquiryForm
 from .models import Lead, LeadActivity
@@ -49,6 +50,7 @@ def _notify_enquiry(lead: Lead):
     cfg = EmailSettings.get_solo()
     if not cfg.is_enabled:
         return
+    lang_label = "Hindi (हिंदी)" if lead.language == "hi" else "English"
     if cfg.admin_notification_email:
         send_platform_email(
             subject=f"New Solar Enquiry: {lead.customer_name} ({lead.phone})",
@@ -56,6 +58,7 @@ def _notify_enquiry(lead: Lead):
                 f"Name: {lead.customer_name}\n"
                 f"Phone: {lead.phone}\n"
                 f"Email: {lead.email or '-'}\n"
+                f"Language: {lang_label}\n"
                 f"Category: {lead.get_customer_category_display()}\n"
                 f"City: {lead.city or '-'}\n"
                 f"Source: {lead.get_enquiry_source_display()}\n"
@@ -64,50 +67,67 @@ def _notify_enquiry(lead: Lead):
             to_emails=[cfg.admin_notification_email],
         )
     if lead.email:
-        send_platform_email(
-            subject="Thank you for your solar enquiry",
-            body=(
+        if lead.language == "hi":
+            subject = "आपकी सोलर पूछताछ के लिए धन्यवाद"
+            body = (
+                f"प्रिय {lead.customer_name},\n\n"
+                f"हमसे संपर्क करने के लिए धन्यवाद। हमारी टीम को आपकी सोलर पूछताछ प्राप्त हो गई है "
+                f"(Lead ID: {lead.lead_code or f'#{lead.pk}'}) और हम शीघ्र ही आपसे संपर्क करेंगे।\n\n"
+                f"सादर धन्यवाद।"
+            )
+        else:
+            subject = "Thank you for your solar enquiry"
+            body = (
                 f"Dear {lead.customer_name},\n\n"
                 f"Thank you for contacting us. Our team has received your solar enquiry "
-                f"and will reach out shortly.\n\nBest regards."
-            ),
+                f"(Lead ID: {lead.lead_code or f'#{lead.pk}'}) and will reach out shortly.\n\n"
+                f"Best regards."
+            )
+        send_platform_email(
+            subject=subject,
+            body=body,
             to_emails=[lead.email],
         )
 
 
 def contact_view(request):
     _require_module("contact")
+    lang = normalize_lang(getattr(request, "LANGUAGE_CODE", "en"))
     if request.method == "POST":
         if not _check_rate_limit(request, "contact"):
-            messages.error(request, "Too many submissions in a short time. Please try again shortly.")
-            return redirect("leads:contact")
-        form = PublicContactForm(request.POST)
+            messages.error(request, tr("contact_rate_limit", lang))
+            return redirect(request.get_full_path())
+        form = PublicContactForm(request.POST, lang=lang)
         if form.is_valid():
-            enquiry = form.save()
+            enquiry = form.save(commit=False)
+            enquiry.language = lang
+            enquiry.save()
             is_dup = _detect_duplicate_lead(enquiry.phone, enquiry.email)
             lead = Lead.objects.create(
                 customer_name=enquiry.customer_name,
                 phone=enquiry.phone,
                 email=enquiry.email,
                 message=f"{enquiry.subject}\n{enquiry.message}".strip(),
+                language=lang,
                 enquiry_source=Lead.Source.WEBSITE_CONTACT,
                 is_possible_duplicate=is_dup,
             )
             LeadActivity.objects.create(
                 lead=lead,
                 action="Enquiry Received",
-                description="Lead created from public Contact Us form.",
+                description=f"Lead created from public Contact Us form ({'Hindi' if lang == 'hi' else 'English'}).",
             )
             _notify_enquiry(lead)
-            messages.success(request, "Thank you! Your message has been submitted. Our team will contact you soon.")
-            return redirect("leads:contact")
+            messages.success(request, tr("contact_success", lang))
+            return redirect(request.get_full_path())
     else:
-        form = PublicContactForm()
+        form = PublicContactForm(lang=lang)
     return render(request, "public/contact.html", {"form": form})
 
 
 def quote_view(request):
     _require_module("quote")
+    lang = normalize_lang(getattr(request, "LANGUAGE_CODE", "en"))
     initial = {}
     for field in ("customer_category", "required_capacity_kw", "monthly_electricity_bill", "monthly_consumption_kwh", "interested_service"):
         val = request.GET.get(field)
@@ -116,11 +136,12 @@ def quote_view(request):
 
     if request.method == "POST":
         if not _check_rate_limit(request, "quote"):
-            messages.error(request, "Too many submissions in a short time. Please try again shortly.")
-            return redirect("leads:quote")
-        form = PublicQuoteForm(request.POST)
+            messages.error(request, tr("contact_rate_limit", lang))
+            return redirect(request.get_full_path())
+        form = PublicQuoteForm(request.POST, lang=lang)
         if form.is_valid():
             lead = form.save(commit=False)
+            lead.language = lang
             source = request.POST.get("enquiry_source", "")
             lead.enquiry_source = (
                 Lead.Source.SOLAR_CALCULATOR
@@ -132,13 +153,13 @@ def quote_view(request):
             LeadActivity.objects.create(
                 lead=lead,
                 action="Quote Request",
-                description=f"Lead created from {lead.get_enquiry_source_display()}.",
+                description=f"Lead created from {lead.get_enquiry_source_display()} ({'Hindi' if lang == 'hi' else 'English'}).",
             )
             _notify_enquiry(lead)
-            messages.success(request, "Thank you! Your quotation request has been received. We will contact you shortly.")
-            return redirect("leads:quote")
+            messages.success(request, tr("quote_success", lang))
+            return redirect(request.get_full_path())
     else:
-        form = PublicQuoteForm(initial=initial)
+        form = PublicQuoteForm(initial=initial, lang=lang)
     return render(request, "public/quote.html", {"form": form, "enquiry_source": request.GET.get("source", "")})
 
 
@@ -168,6 +189,7 @@ def whatsapp_enquiry_api_view(request):
         payload = request.POST
 
     # Idempotency check BEFORE rate-limit/create so safe retries return the saved lead
+    lang = normalize_lang(payload.get("language") or request.headers.get("X-Solar-Lang") or getattr(request, "LANGUAGE_CODE", "en"))
     raw_token = str(payload.get("submission_token") or "").strip()[:64]
     biz = BusinessSettings.get_solo()
     wa_target = normalize_whatsapp_number(biz.whatsapp_number)
@@ -184,16 +206,21 @@ def whatsapp_enquiry_api_view(request):
             .first()
         )
         if existing:
-            wa_url = build_lead_whatsapp_redirect(existing, biz.whatsapp_number, biz.business_name)
+            wa_url = build_lead_whatsapp_redirect(existing, biz.whatsapp_number, biz.business_name, lang=lang)
             return JsonResponse({
                 "ok": True,
                 "duplicate_prevented": True,
                 "lead_id": existing.pk,
                 "lead_code": existing.lead_code,
+                "language": existing.language,
                 "status": existing.get_status_display(),
                 "source": existing.get_enquiry_source_display(),
                 "whatsapp_url": wa_url,
-                "message": f"Enquiry already saved (Lead ID: {existing.lead_code}). Opening WhatsApp...",
+                "message": (
+                    f"पूछताछ पहले ही सेव हो चुकी है (Lead ID: {existing.lead_code})। व्हाट्सएप खुल रहा है..."
+                    if lang == "hi"
+                    else f"Enquiry already saved (Lead ID: {existing.lead_code}). Opening WhatsApp..."
+                ),
             })
 
     if not _check_rate_limit(request, "whatsapp_enquiry", max_hits=10, window_seconds=300):
@@ -229,16 +256,21 @@ def whatsapp_enquiry_api_view(request):
         .first()
     )
     if recent_same:
-        wa_url = build_lead_whatsapp_redirect(recent_same, biz.whatsapp_number, biz.business_name)
+        wa_url = build_lead_whatsapp_redirect(recent_same, biz.whatsapp_number, biz.business_name, lang=lang)
         return JsonResponse({
             "ok": True,
             "duplicate_prevented": True,
             "lead_id": recent_same.pk,
             "lead_code": recent_same.lead_code,
+            "language": recent_same.language,
             "status": recent_same.get_status_display(),
             "source": recent_same.get_enquiry_source_display(),
             "whatsapp_url": wa_url,
-            "message": f"Your enquiry is already saved (Lead ID: {recent_same.lead_code}). Opening WhatsApp...",
+            "message": (
+                f"आपकी पूछताछ पहले ही सेव हो चुकी है (Lead ID: {recent_same.lead_code})। व्हाट्सएप खुल रहा है..."
+                if lang == "hi"
+                else f"Your enquiry is already saved (Lead ID: {recent_same.lead_code}). Opening WhatsApp..."
+            ),
         })
 
     # Store compact metadata in existing message field (no extra DB columns needed)
@@ -256,6 +288,7 @@ def whatsapp_enquiry_api_view(request):
             phone=phone,
             email="",
             city="",
+            language=lang,
             customer_category=_map_customer_category(requirement),
             enquiry_type=requirement,
             interested_service=cd.get("interested_service"),
@@ -325,13 +358,18 @@ def whatsapp_enquiry_api_view(request):
 
         threading.Thread(target=_async_notify, args=(lead,), daemon=True).start()
 
-    wa_url = build_lead_whatsapp_redirect(lead, biz.whatsapp_number, biz.business_name)
+    wa_url = build_lead_whatsapp_redirect(lead, biz.whatsapp_number, biz.business_name, lang=lang)
     return JsonResponse({
         "ok": True,
         "lead_id": lead.pk,
         "lead_code": lead.lead_code,
+        "language": lead.language,
         "status": lead.get_status_display(),
         "source": lead.get_enquiry_source_display(),
         "whatsapp_url": wa_url,
-        "message": f"Enquiry saved successfully! Lead ID: {lead.lead_code}. WhatsApp will open next.",
+        "message": (
+            f"पूछताछ सफलतापूर्वक सेव हो गई! Lead ID: {lead.lead_code}। अब व्हाट्सएप खुल रहा है।"
+            if lang == "hi"
+            else f"Enquiry saved successfully! Lead ID: {lead.lead_code}. WhatsApp will open next."
+        ),
     }, status=201)

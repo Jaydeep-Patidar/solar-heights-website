@@ -3,15 +3,32 @@ from django.urls import reverse
 
 from apps.cms.models import Product, Project, Service
 from apps.core.context_processors import get_modules_map
+from apps.core.translations import SUPPORTED_LANGUAGES, localized_path
 
 
-class StaticPageSitemap(Sitemap):
+class BilingualSitemapMixin:
+    def _expand_langs(self, items):
+        return [(item, lang) for item in items for lang in SUPPORTED_LANGUAGES]
+
+    def _base_location(self, item):
+        raise NotImplementedError
+
+    def location(self, pair):
+        item, lang = pair
+        return localized_path(self._base_location(item), lang)
+
+    def lastmod(self, pair):
+        item, _ = pair
+        return getattr(item, "updated_at", None)
+
+
+class StaticPageSitemap(BilingualSitemapMixin, Sitemap):
     changefreq = "weekly"
     priority = 0.8
 
     def items(self):
         mods = get_modules_map()
-        pages = ["core:home", "core:about", "core:privacy", "core:terms", "core:disclaimer"]
+        pages = ["core:home", "core:about", "core:privacy", "core:terms", "core:disclaimer", "core:help_customer"]
         if mods.get("services", True):
             pages.append("cms:service_list")
         if mods.get("products", True):
@@ -28,55 +45,46 @@ class StaticPageSitemap(Sitemap):
             pages.append("leads:contact")
         if mods.get("quote", True):
             pages.append("leads:quote")
-        return pages
+        return self._expand_langs(pages)
 
-    def location(self, item):
+    def _base_location(self, item):
         return reverse(item)
 
 
-class ServiceSitemap(Sitemap):
+class ServiceSitemap(BilingualSitemapMixin, Sitemap):
     changefreq = "monthly"
     priority = 0.7
 
     def items(self):
         if not get_modules_map().get("services", True):
-            return Service.objects.none()
-        return Service.objects.filter(is_published=True)
+            return []
+        return self._expand_langs(list(Service.objects.filter(is_published=True)))
 
-    def location(self, obj):
+    def _base_location(self, obj):
         return reverse("cms:service_detail", kwargs={"slug": obj.slug})
 
-    def lastmod(self, obj):
-        return obj.updated_at
 
-
-class ProductSitemap(Sitemap):
+class ProductSitemap(BilingualSitemapMixin, Sitemap):
     changefreq = "weekly"
     priority = 0.7
 
     def items(self):
         if not get_modules_map().get("products", True):
-            return Product.objects.none()
-        return Product.objects.filter(is_published=True)
+            return []
+        return self._expand_langs(list(Product.objects.filter(is_published=True)))
 
-    def location(self, obj):
+    def _base_location(self, obj):
         return reverse("cms:product_detail", kwargs={"slug": obj.slug})
 
-    def lastmod(self, obj):
-        return obj.updated_at
 
-
-class ProjectSitemap(Sitemap):
+class ProjectSitemap(BilingualSitemapMixin, Sitemap):
     changefreq = "monthly"
     priority = 0.6
 
     def items(self):
         if not get_modules_map().get("projects", True):
-            return Project.objects.none()
-        return Project.objects.filter(is_published=True)
+            return []
+        return self._expand_langs(list(Project.objects.filter(is_published=True)))
 
-    def location(self, obj):
+    def _base_location(self, obj):
         return reverse("cms:project_detail", kwargs={"slug": obj.slug})
-
-    def lastmod(self, obj):
-        return obj.updated_at
