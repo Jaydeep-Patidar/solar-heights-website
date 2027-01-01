@@ -90,13 +90,37 @@ def _notify_enquiry(lead: Lead):
         )
 
 
+def _notify_enquiry_async(lead: Lead):
+    """Send enquiry notification emails in a background thread so SMTP blocks/timeouts never cause HTTP 500."""
+    try:
+        email_cfg = EmailSettings.get_solo()
+        if not (email_cfg.is_enabled and email_cfg.smtp_host):
+            return
+    except Exception:
+        return
+
+    def _runner(lead_obj):
+        try:
+            _notify_enquiry(lead_obj)
+        except Exception:
+            pass
+        finally:
+            connection.close()
+
+    threading.Thread(target=_runner, args=(lead,), daemon=True).start()
+
+
+def _same_page_redirect(request):
+    return redirect(getattr(request, "original_path", None) or request.path or "/")
+
+
 def contact_view(request):
     _require_module("contact")
     lang = normalize_lang(getattr(request, "LANGUAGE_CODE", "en"))
     if request.method == "POST":
         if not _check_rate_limit(request, "contact"):
             messages.error(request, tr("contact_rate_limit", lang))
-            return redirect(request.get_full_path())
+            return _same_page_redirect(request)
         form = PublicContactForm(request.POST, lang=lang)
         if form.is_valid():
             enquiry = form.save(commit=False)
@@ -117,9 +141,9 @@ def contact_view(request):
                 action="Enquiry Received",
                 description=f"Lead created from public Contact Us form ({'Hindi' if lang == 'hi' else 'English'}).",
             )
-            _notify_enquiry(lead)
+            _notify_enquiry_async(lead)
             messages.success(request, tr("contact_success", lang))
-            return redirect(request.get_full_path())
+            return _same_page_redirect(request)
     else:
         form = PublicContactForm(lang=lang)
     return render(request, "public/contact.html", {"form": form})
@@ -137,7 +161,7 @@ def quote_view(request):
     if request.method == "POST":
         if not _check_rate_limit(request, "quote"):
             messages.error(request, tr("contact_rate_limit", lang))
-            return redirect(request.get_full_path())
+            return _same_page_redirect(request)
         form = PublicQuoteForm(request.POST, lang=lang)
         if form.is_valid():
             lead = form.save(commit=False)
@@ -155,9 +179,9 @@ def quote_view(request):
                 action="Quote Request",
                 description=f"Lead created from {lead.get_enquiry_source_display()} ({'Hindi' if lang == 'hi' else 'English'}).",
             )
-            _notify_enquiry(lead)
+            _notify_enquiry_async(lead)
             messages.success(request, tr("quote_success", lang))
-            return redirect(request.get_full_path())
+            return _same_page_redirect(request)
     else:
         form = PublicQuoteForm(initial=initial, lang=lang)
     return render(request, "public/quote.html", {"form": form, "enquiry_source": request.GET.get("source", "")})
@@ -346,17 +370,7 @@ def whatsapp_enquiry_api_view(request):
         ),
     )
 
-    email_cfg = EmailSettings.get_solo()
-    if email_cfg.is_enabled and email_cfg.smtp_host:
-        def _async_notify(lead_obj):
-            try:
-                _notify_enquiry(lead_obj)
-            except Exception:
-                pass
-            finally:
-                connection.close()
-
-        threading.Thread(target=_async_notify, args=(lead,), daemon=True).start()
+    _notify_enquiry_async(lead)
 
     wa_url = build_lead_whatsapp_redirect(lead, biz.whatsapp_number, biz.business_name, lang=lang)
     return JsonResponse({

@@ -80,7 +80,7 @@ def get_email_runtime_config():
             password=db_cfg.smtp_password,
             use_tls=db_cfg.use_tls,
             use_ssl=db_cfg.use_ssl,
-            timeout=15,
+            timeout=6,
             fail_silently=False,
         )
         return True, conn, db_cfg.from_email, ""
@@ -97,7 +97,7 @@ def get_email_runtime_config():
             password=getattr(settings, "EMAIL_HOST_PASSWORD", ""),
             use_tls=getattr(settings, "EMAIL_USE_TLS", True),
             use_ssl=getattr(settings, "EMAIL_USE_SSL", False),
-            timeout=15,
+            timeout=6,
             fail_silently=False,
         )
         return True, conn, getattr(settings, "DEFAULT_FROM_EMAIL", "noreply@example.com"), ""
@@ -107,7 +107,10 @@ def get_email_runtime_config():
 
 def send_platform_email(subject: str, body: str, to_emails: list[str], attachments=None, html_body: str = ""):
     """Attempt real SMTP delivery. Returns (success: bool, error_message: str)."""
-    configured, conn, from_email, reason = get_email_runtime_config()
+    try:
+        configured, conn, from_email, reason = get_email_runtime_config()
+    except Exception as exc:
+        return False, str(exc)
     if not configured:
         return False, reason
     if not to_emails:
