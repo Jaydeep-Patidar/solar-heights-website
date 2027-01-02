@@ -102,7 +102,9 @@ class SolarCalculatorSettingsForm(forms.ModelForm):
             "subsidy_2_to_3kw_additional",
             "subsidy_max_cap",
             "subsidy_note",
+            "subsidy_note_hi",
             "disclaimer_text",
+            "disclaimer_text_hi",
         ]
 
     def __init__(self, *args, **kwargs):

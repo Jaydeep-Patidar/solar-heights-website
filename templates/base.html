@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{% if is_hi %}{% if site_seo.default_meta_title_hi %}{{ site_seo.default_meta_title_hi }}{% else %}{% tr "seo_default_title" %}{% endif %}{% elif site_seo.default_meta_title %}{{ site_seo.default_meta_title }}{% else %}{{ site_settings.business_name|default:"Solar Business" }}{% endif %}{% endblock %}{% if site_seo.title_suffix %} | {{ site_seo.title_suffix }}{% endif %}</title>
+  <title>{% block title %}{% if is_hi %}{% if site_seo.default_meta_title_hi %}{{ site_seo.default_meta_title_hi }}{% else %}{% tr "seo_default_title" %}{% endif %}{% elif site_seo.default_meta_title %}{{ site_seo.default_meta_title }}{% else %}{{ site_settings.business_name|default:"Solar Business" }}{% endif %}{% endblock %}</title>
   <meta name="description" content="{% block meta_description %}{% if is_hi and site_seo.default_meta_description_hi %}{{ site_seo.default_meta_description_hi }}{% else %}{{ site_seo.default_meta_description|default:site_settings.short_description }}{% endif %}{% endblock %}">
   {% if site_seo.default_meta_keywords %}<meta name="keywords" content="{{ site_seo.default_meta_keywords }}">{% endif %}
-  <link rel="canonical" href="{% if site_seo.canonical_base_url %}{{ site_seo.canonical_base_url }}{% if is_hi %}{{ alt_hi_url|cut:'?' }}{% else %}{{ request.path }}{% endif %}{% else %}{{ canonical_url }}{% endif %}">
-  <link rel="alternate" hreflang="en" href="{% if site_seo.canonical_base_url %}{{ site_seo.canonical_base_url }}{{ alt_en_url }}{% else %}{{ alt_en_abs }}{% endif %}">
-  <link rel="alternate" hreflang="hi" href="{% if site_seo.canonical_base_url %}{{ site_seo.canonical_base_url }}{{ alt_hi_url }}{% else %}{{ alt_hi_abs }}{% endif %}">
-  <link rel="alternate" hreflang="x-default" href="{% if site_seo.canonical_base_url %}{{ site_seo.canonical_base_url }}{{ alt_en_url }}{% else %}{{ alt_en_abs }}{% endif %}">
+  <link rel="canonical" href="{% if site_seo.canonical_base_url %}{{ site_seo.canonical_base_url }}{{ canonical_rel }}{% else %}{{ canonical_url }}{% endif %}">
+  <link rel="alternate" hreflang="en" href="{% if site_seo.canonical_base_url %}{{ site_seo.canonical_base_url }}{{ alt_en_path }}{% else %}{{ alt_en_abs }}{% endif %}">
+  <link rel="alternate" hreflang="hi" href="{% if site_seo.canonical_base_url %}{{ site_seo.canonical_base_url }}{{ alt_hi_path }}{% else %}{{ alt_hi_abs }}{% endif %}">
+  <link rel="alternate" hreflang="x-default" href="{% if site_seo.canonical_base_url %}{{ site_seo.canonical_base_url }}{{ alt_en_path }}{% else %}{{ alt_en_abs }}{% endif %}">
   <meta property="og:title" content="{% block og_title %}{{ site_settings.business_name|default:'Solar Business' }}{% endblock %}">
   <meta property="og:description" content="{% block og_description %}{% if is_hi and site_seo.default_meta_description_hi %}{{ site_seo.default_meta_description_hi }}{% else %}{{ site_seo.default_meta_description|default:site_settings.short_description }}{% endif %}{% endblock %}">
   <meta property="og:type" content="website">
@@ -92,9 +92,9 @@
   <div class="topbar d-none d-md-block">
     <div class="container d-flex justify-content-between align-items-center">
       <div class="d-flex align-items-center gap-3">
-        <span><i class="bi bi-geo-alt me-1"></i>{{ site_settings.city }}, {{ site_settings.state }}</span>
+        <span><i class="bi bi-geo-alt me-1"></i>{% if is_hi and site_settings.city_hi %}{{ site_settings.city_hi }}{% else %}{{ site_settings.city|place_loc:lang }}{% endif %}, {% if is_hi and site_settings.state_hi %}{{ site_settings.state_hi }}{% else %}{{ site_settings.state|place_loc:lang }}{% endif %}</span>
         {% if site_settings.business_hours %}
-        <span><i class="bi bi-clock me-1"></i>{% if is_hi and site_settings.business_hours == "Mon - Sat: 9:00 AM - 7:00 PM" %}{% tr "biz_hours_default" %}{% else %}{{ site_settings.business_hours }}{% endif %}</span>
+        <span><i class="bi bi-clock me-1"></i>{% if is_hi and site_settings.business_hours_hi %}{{ site_settings.business_hours_hi }}{% elif is_hi and site_settings.business_hours == "Mon - Sat: 9:00 AM - 7:00 PM" %}{% tr "biz_hours_default" %}{% else %}{{ site_settings.business_hours }}{% endif %}</span>
         {% endif %}
       </div>
       <div class="d-flex align-items-center gap-3">
@@ -124,11 +124,11 @@
       </a>
 
       <div class="d-flex align-items-center gap-2 ms-auto ms-xl-0 order-xl-3">
-        <div class="lang-switcher d-xl-none" role="group" aria-label="Language switcher">
+        <div class="lang-switcher d-xl-none" role="group" aria-label="{% if is_hi %}भाषा बदलें{% else %}Language switcher{% endif %}">
           <a href="{{ alt_en_url }}" data-lang-switch="en" class="{% if not is_hi %}active{% endif %}" {% if not is_hi %}aria-current="true"{% endif %}>EN</a>
           <a href="{{ alt_hi_url }}" data-lang-switch="hi" class="{% if is_hi %}active{% endif %}" {% if is_hi %}aria-current="true"{% endif %}>हिंदी</a>
         </div>
-        <button class="navbar-toggler border-0 flex-shrink-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <button class="navbar-toggler border-0 flex-shrink-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="{% if is_hi %}मेनू खोलें{% else %}Toggle navigation{% endif %}">
           <span class="navbar-toggler-icon"></span>
         </button>
       </div>
@@ -154,7 +154,7 @@
           {% endfor %}
         </ul>
         <div class="d-flex flex-wrap flex-xl-nowrap align-items-center gap-2 ms-xl-3 mt-2 mt-xl-0 nav-popup-ctas">
-          <div class="lang-switcher d-none d-xl-inline-flex" role="group" aria-label="Language switcher">
+          <div class="lang-switcher d-none d-xl-inline-flex" role="group" aria-label="{% if is_hi %}भाषा बदलें{% else %}Language switcher{% endif %}">
             <a href="{{ alt_en_url }}" data-lang-switch="en" class="{% if not is_hi %}active{% endif %}" {% if not is_hi %}aria-current="true"{% endif %}>EN</a>
             <a href="{{ alt_hi_url }}" data-lang-switch="hi" class="{% if is_hi %}active{% endif %}" {% if is_hi %}aria-current="true"{% endif %}>हिंदी</a>
           </div>
@@ -165,7 +165,7 @@
           {% endif %}
           {% if modules.quote %}
           <a href="{% lurl 'leads:quote' %}" class="btn btn-solar-secondary btn-sm px-3 py-2 text-nowrap {% if request.path == '/get-a-quote/' %}nav-cta-active{% endif %}" {% if request.path == '/get-a-quote/' %}aria-current="page"{% endif %}>
-            {% if is_hi %}{% tr "nav_quote" %}{% else %}{{ site_settings.header_cta_label|default:"Get a Quote" }}{% endif %}
+            {% if is_hi and site_settings.header_cta_label_hi %}{{ site_settings.header_cta_label_hi }}{% elif is_hi %}{% tr "nav_quote" %}{% else %}{{ site_settings.header_cta_label|default:"Get a Quote" }}{% endif %}
           </a>
           {% endif %}
         </div>
@@ -236,13 +236,13 @@
         <div class="col-lg-4">
           <h5>{% tr "footer_contact" %}</h5>
           <ul class="list-unstyled d-grid gap-2">
-            <li class="d-flex gap-2"><i class="bi bi-geo-alt text-solar-secondary mt-1"></i><span>{{ site_settings.address }}</span></li>
+            <li class="d-flex gap-2"><i class="bi bi-geo-alt text-solar-secondary mt-1"></i><span>{% if is_hi and site_settings.address_hi %}{{ site_settings.address_hi }}{% else %}{{ site_settings.address }}{% endif %}</span></li>
             <li class="d-flex gap-2"><i class="bi bi-telephone text-solar-secondary mt-1"></i><a href="tel:{{ site_settings.phone_number }}">{{ site_settings.phone_number }}</a></li>
             {% if site_settings.email %}
             <li class="d-flex gap-2"><i class="bi bi-envelope text-solar-secondary mt-1"></i><a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a></li>
             {% endif %}
             {% if site_settings.business_hours %}
-            <li class="d-flex gap-2"><i class="bi bi-clock text-solar-secondary mt-1"></i><span>{% if is_hi and site_settings.business_hours == "Mon - Sat: 9:00 AM - 7:00 PM" %}{% tr "biz_hours_default" %}{% else %}{{ site_settings.business_hours }}{% endif %}</span></li>
+            <li class="d-flex gap-2"><i class="bi bi-clock text-solar-secondary mt-1"></i><span>{% if is_hi and site_settings.business_hours_hi %}{{ site_settings.business_hours_hi }}{% elif is_hi and site_settings.business_hours == "Mon - Sat: 9:00 AM - 7:00 PM" %}{% tr "biz_hours_default" %}{% else %}{{ site_settings.business_hours }}{% endif %}</span></li>
             {% endif %}
           </ul>
           {% if site_whatsapp_url %}
@@ -255,7 +255,9 @@
 
       <div class="footer-bottom d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
         <div>
-          {% if site_settings.footer_copyright_text and not is_hi %}
+          {% if is_hi and site_settings.footer_copyright_text_hi %}
+            {{ site_settings.footer_copyright_text_hi }}
+          {% elif site_settings.footer_copyright_text and not is_hi %}
             {{ site_settings.footer_copyright_text }}
           {% else %}
             &copy; {% now "Y" %} {{ site_settings.business_name }}. {% tr "footer_rights" %}

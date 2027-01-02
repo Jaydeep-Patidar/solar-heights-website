@@ -1,7 +1,15 @@
 from django import template
 from django.urls import reverse
 
-from apps.core.translations import localized_path, normalize_lang, tr as _tr
+from apps.core.translations import (
+    localized_path,
+    normalize_lang,
+    tr as _tr,
+    translate_caption,
+    translate_place,
+    translate_spec_key,
+    translate_unit,
+)
 from apps.core.utils import build_whatsapp_url, format_inr
 
 register = template.Library()
@@ -100,3 +108,50 @@ def pipe_parts(value):
         head, tail = text.split("|", 1)
         return (head.strip(), tail.strip())
     return (text.strip(), "")
+
+
+@register.filter(name="spec_key_loc")
+def spec_key_loc_filter(key, lang="en"):
+    return translate_spec_key(key, lang)
+
+
+@register.filter(name="unit_loc")
+def unit_loc_filter(unit, lang="en"):
+    return translate_unit(unit, lang)
+
+
+@register.filter(name="caption_loc")
+def caption_loc_filter(caption, lang="en"):
+    return translate_caption(caption, lang)
+
+
+@register.filter(name="place_loc")
+def place_loc_filter(name, lang="en"):
+    return translate_place(name, lang)
+
+
+@register.simple_tag
+def missing_hi_labels(form):
+    """
+    Return a list of English labels for `*_hi` fields whose corresponding English
+    field is populated but whose Hindi field is currently blank.
+    Used inside the English-only Admin Panel to flag missing Hindi content.
+    """
+    if form is None or not hasattr(form, "fields"):
+        return []
+    missing = []
+    for name, field in form.fields.items():
+        if not name.endswith("_hi"):
+            continue
+        base_name = name[:-3]
+        en_val = None
+        hi_val = None
+        if form.is_bound:
+            hi_val = form.data.get(name, "")
+            en_val = form.data.get(base_name, "")
+        else:
+            hi_val = form.initial.get(name) if name in form.initial else getattr(form.instance, name, "")
+            en_val = form.initial.get(base_name) if base_name in form.initial else getattr(form.instance, base_name, "")
+        if str(en_val or "").strip() and not str(hi_val or "").strip():
+            missing.append(field.label or name)
+    return missing

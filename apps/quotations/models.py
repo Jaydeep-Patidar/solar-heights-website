@@ -24,23 +24,28 @@ class QuotationTemplate(SingletonModel):
     signature_image = models.ImageField(upload_to="quotations/signatures/", blank=True, null=True, validators=[validate_image_file])
     authorized_signatory_name = models.CharField(max_length=120, blank=True)
     authorized_signatory_title = models.CharField(max_length=120, blank=True, default="Authorized Signatory")
+    authorized_signatory_title_hi = models.CharField(max_length=120, blank=True, default="", verbose_name="Authorized Signatory Title (Hindi)")
     default_scope_of_work = models.TextField(
         blank=True,
         default="Supply, delivery, mounting structure installation, DC/AC cabling, inverter commissioning, and basic operational walkthrough.",
     )
+    default_scope_of_work_hi = models.TextField(blank=True, default="", verbose_name="Default Scope of Work (Hindi)")
     default_payment_terms = models.TextField(
         blank=True,
         default="50% advance with order confirmation\n40% prior to material dispatch\n10% upon completion of installation & commissioning",
     )
+    default_payment_terms_hi = models.TextField(blank=True, default="", verbose_name="Default Payment Terms (Hindi)")
     default_installation_timeline = models.CharField(
         max_length=200,
         blank=True,
         default="7 to 15 working days from site readiness & advance receipt (subject to weather/DISCOM approvals).",
     )
+    default_installation_timeline_hi = models.CharField(max_length=200, blank=True, default="", verbose_name="Default Installation Timeline (Hindi)")
     default_warranty_terms = models.TextField(
         blank=True,
         default="Equipment warranty is provided strictly as per the respective manufacturer's official warranty terms.",
     )
+    default_warranty_terms_hi = models.TextField(blank=True, default="", verbose_name="Default Warranty Terms (Hindi)")
     default_terms_and_conditions = models.TextField(
         blank=True,
         default=(
@@ -50,11 +55,13 @@ class QuotationTemplate(SingletonModel):
             "4. Government subsidy, if applicable, is subject to official government rules and approvals."
         ),
     )
+    default_terms_and_conditions_hi = models.TextField(blank=True, default="", verbose_name="Default Terms & Conditions (Hindi)")
     footer_text = models.CharField(
         max_length=300,
         blank=True,
         default="Thank you for considering our solar energy solutions.",
     )
+    footer_text_hi = models.CharField(max_length=300, blank=True, default="", verbose_name="Footer Text (Hindi)")
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -257,8 +264,9 @@ class Quotation(models.Model):
     def apply_business_snapshot(self, business: BusinessSettings | None = None, template_cfg: QuotationTemplate | None = None):
         biz = business or BusinessSettings.get_solo()
         tpl = template_cfg or QuotationTemplate.get_solo()
+        use_hi = (self.language or "en").lower().startswith("hi")
         self.snapshot_business_name = biz.business_name
-        self.snapshot_address = biz.address
+        self.snapshot_address = (biz.address_hi.strip() if use_hi and biz.address_hi.strip() else biz.address)
         self.snapshot_phone = biz.phone_number
         self.snapshot_email = biz.email
         self.snapshot_website = biz.website_url
@@ -266,16 +274,48 @@ class Quotation(models.Model):
         self.snapshot_logo_name = biz.logo.name if biz.logo else ""
         self.snapshot_signature_name = tpl.signature_image.name if tpl.signature_image else ""
         self.snapshot_signatory_name = tpl.authorized_signatory_name
-        self.snapshot_signatory_title = tpl.authorized_signatory_title
+        self.snapshot_signatory_title = (
+            tpl.authorized_signatory_title_hi.strip()
+            if use_hi and tpl.authorized_signatory_title_hi.strip()
+            else tpl.authorized_signatory_title
+        )
         if not self.installation_scope:
-            self.installation_scope = tpl.default_scope_of_work
+            self.installation_scope = (
+                tpl.default_scope_of_work_hi.strip()
+                if use_hi and tpl.default_scope_of_work_hi.strip()
+                else tpl.default_scope_of_work
+            )
         if not self.warranty_details:
-            self.warranty_details = tpl.default_warranty_terms
-        self.snapshot_payment_terms = tpl.default_payment_terms
-        self.snapshot_installation_timeline = tpl.default_installation_timeline
-        self.snapshot_warranty_terms = tpl.default_warranty_terms
-        self.snapshot_terms_and_conditions = tpl.default_terms_and_conditions
-        self.snapshot_footer_text = tpl.footer_text
+            self.warranty_details = (
+                tpl.default_warranty_terms_hi.strip()
+                if use_hi and tpl.default_warranty_terms_hi.strip()
+                else tpl.default_warranty_terms
+            )
+        self.snapshot_payment_terms = (
+            tpl.default_payment_terms_hi.strip()
+            if use_hi and tpl.default_payment_terms_hi.strip()
+            else tpl.default_payment_terms
+        )
+        self.snapshot_installation_timeline = (
+            tpl.default_installation_timeline_hi.strip()
+            if use_hi and tpl.default_installation_timeline_hi.strip()
+            else tpl.default_installation_timeline
+        )
+        self.snapshot_warranty_terms = (
+            tpl.default_warranty_terms_hi.strip()
+            if use_hi and tpl.default_warranty_terms_hi.strip()
+            else tpl.default_warranty_terms
+        )
+        self.snapshot_terms_and_conditions = (
+            tpl.default_terms_and_conditions_hi.strip()
+            if use_hi and tpl.default_terms_and_conditions_hi.strip()
+            else tpl.default_terms_and_conditions
+        )
+        self.snapshot_footer_text = (
+            tpl.footer_text_hi.strip()
+            if use_hi and tpl.footer_text_hi.strip()
+            else tpl.footer_text
+        )
 
     def apply_subsidy_snapshot(self, subsidy_cfg=None):
         """

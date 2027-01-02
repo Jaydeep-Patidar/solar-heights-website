@@ -31,6 +31,7 @@
     </div>
   </div>
   <div class="p-4">
+    {% include "dashboard/includes/missing_hi_alert.html" %}
     <form method="post" novalidate>
       {% csrf_token %}
       {% if form.errors %}
@@ -48,7 +49,9 @@
       <h6 class="fw-bold text-primary mb-3">1. Scheme Status &amp; Visibility</h6>
       <div class="row g-3 mb-4">
         <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.scheme_name.label }}</label>{{ form.scheme_name }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.scheme_name_hi.label }}</label>{{ form.scheme_name_hi }}</div>
         <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.heading.label }}</label>{{ form.heading }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.heading_hi.label }}</label>{{ form.heading_hi }}</div>
         <div class="col-md-4"><label class="form-label small fw-semibold">{{ form.scheme_status.label }}</label>{{ form.scheme_status }}</div>
         <div class="col-md-4"><label class="form-label small fw-semibold">{{ form.last_verified_date.label }}</label>{{ form.last_verified_date }}{% if form.last_verified_date.errors %}<div class="text-danger small">{{ form.last_verified_date.errors.0 }}</div>{% endif %}</div>
         <div class="col-md-4">
@@ -67,8 +70,9 @@
             {{ form.show_in_quotations }} <label class="form-check-label fw-semibold">{{ form.show_in_quotations.label }}</label>
           </div>
         </div>
-        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.official_portal_label.label }}</label>{{ form.official_portal_label }}</div>
-        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.official_portal_url.label }}</label>{{ form.official_portal_url }}{% if form.official_portal_url.errors %}<div class="text-danger small">{{ form.official_portal_url.errors.0 }}</div>{% endif %}</div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">{{ form.official_portal_label.label }}</label>{{ form.official_portal_label }}</div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">{{ form.official_portal_label_hi.label }}</label>{{ form.official_portal_label_hi }}</div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">{{ form.official_portal_url.label }}</label>{{ form.official_portal_url }}{% if form.official_portal_url.errors %}<div class="text-danger small">{{ form.official_portal_url.errors.0 }}</div>{% endif %}</div>
       </div>
 
       <hr>
@@ -97,21 +101,29 @@
           </div>
           <div class="form-text">Only displayed on public pages and PDFs when checked AND a registration number is provided.</div>
         </div>
-        <div class="col-md-4"><label class="form-label small fw-semibold">{{ form.vendor_registration_number.label }}</label>{{ form.vendor_registration_number }}{% if form.vendor_registration_number.errors %}<div class="text-danger small">{{ form.vendor_registration_number.errors.0 }}</div>{% endif %}</div>
-        <div class="col-md-4"><label class="form-label small fw-semibold">{{ form.vendor_registration_name.label }}</label>{{ form.vendor_registration_name }}</div>
-        <div class="col-md-4"><label class="form-label small fw-semibold">{{ form.vendor_discom_circle.label }}</label>{{ form.vendor_discom_circle }}</div>
-        <div class="col-md-4"><label class="form-label small fw-semibold">{{ form.vendor_verified_date.label }}</label>{{ form.vendor_verified_date }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.vendor_registration_number.label }}</label>{{ form.vendor_registration_number }}{% if form.vendor_registration_number.errors %}<div class="text-danger small">{{ form.vendor_registration_number.errors.0 }}</div>{% endif %}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.vendor_verified_date.label }}</label>{{ form.vendor_verified_date }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.vendor_registration_name.label }}</label>{{ form.vendor_registration_name }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.vendor_registration_name_hi.label }}</label>{{ form.vendor_registration_name_hi }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.vendor_discom_circle.label }}</label>{{ form.vendor_discom_circle }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.vendor_discom_circle_hi.label }}</label>{{ form.vendor_discom_circle_hi }}</div>
       </div>
 
       <hr>
       <h6 class="fw-bold text-primary mb-3">4. Public Content &amp; Disclaimer</h6>
       <div class="row g-3">
-        <div class="col-12"><label class="form-label small fw-semibold">{{ form.subtitle.label }}</label>{{ form.subtitle }}</div>
-        <div class="col-12"><label class="form-label small fw-semibold">{{ form.overview.label }}</label>{{ form.overview }}</div>
-        <div class="col-12"><label class="form-label small fw-semibold">{{ form.scheme_details.label }}</label>{{ form.scheme_details }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.subtitle.label }}</label>{{ form.subtitle }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.subtitle_hi.label }}</label>{{ form.subtitle_hi }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.overview.label }}</label>{{ form.overview }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.overview_hi.label }}</label>{{ form.overview_hi }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.scheme_details.label }}</label>{{ form.scheme_details }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.scheme_details_hi.label }}</label>{{ form.scheme_details_hi }}</div>
         <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.eligibility_criteria.label }}</label>{{ form.eligibility_criteria }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.eligibility_criteria_hi.label }}</label>{{ form.eligibility_criteria_hi }}</div>
         <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.required_documents.label }}</label>{{ form.required_documents }}</div>
-        <div class="col-12"><label class="form-label small fw-semibold">{{ form.disclaimer_text.label }}</label>{{ form.disclaimer_text }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.required_documents_hi.label }}</label>{{ form.required_documents_hi }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.disclaimer_text.label }}</label>{{ form.disclaimer_text }}</div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.disclaimer_text_hi.label }}</label>{{ form.disclaimer_text_hi }}</div>
       </div>
 
       <button type="submit" class="btn btn-primary mt-4 px-4">Save Subsidy Settings</button>

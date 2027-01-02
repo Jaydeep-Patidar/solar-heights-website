@@ -45,7 +45,7 @@ def about_view(request):
 
 
 def subsidy_view(request):
-    from .translations import normalize_lang, tr
+    from .translations import normalize_lang, tr, translate_subsidy_line
 
     _require_module("subsidy")
     lang = normalize_lang(getattr(request, "LANGUAGE_CODE", "en"))
@@ -73,12 +73,22 @@ def subsidy_view(request):
         r.display_type = r.get_resource_type_display()
         if lang == "hi":
             r.display_type = rtype_hi.get(r.resource_type, r.display_type)
-            for domain_key, (tk, ok, dk) in res_hi_map.items():
-                if domain_key in (r.url or "").lower():
-                    r.display_title = tr(tk, "hi")
-                    r.display_org = tr(ok, "hi")
-                    r.display_desc = tr(dk, "hi")
-                    break
+            if (r.title_hi or "").strip():
+                r.display_title = r.title_hi.strip()
+            if (r.organization_name_hi or "").strip():
+                r.display_org = r.organization_name_hi.strip()
+            if (r.description_hi or "").strip():
+                r.display_desc = r.description_hi.strip()
+            if not (r.title_hi or "").strip() or not (r.organization_name_hi or "").strip() or not (r.description_hi or "").strip():
+                for domain_key, (tk, ok, dk) in res_hi_map.items():
+                    if domain_key in (r.url or "").lower():
+                        if not (r.title_hi or "").strip():
+                            r.display_title = tr(tk, "hi")
+                        if not (r.organization_name_hi or "").strip():
+                            r.display_org = tr(ok, "hi")
+                        if not (r.description_hi or "").strip():
+                            r.display_desc = tr(dk, "hi")
+                        break
 
     def _find_verified(rtype):
         return next((r for r in resources if r.resource_type == rtype and r.is_verified), None)
@@ -89,10 +99,18 @@ def subsidy_view(request):
         (tr("sub_qa_guidelines", lang), "bi-journal-text", _find_verified("guidelines")),
         (tr("sub_qa_announcements", lang), "bi-megaphone", _find_verified("announcements")),
     ]
+    def _loc_lines(en_text, hi_text=""):
+        if lang == "hi" and (hi_text or "").strip():
+            return [ln.strip() for ln in str(hi_text).splitlines() if ln.strip()]
+        return [translate_subsidy_line(ln, lang) for ln in str(en_text or "").splitlines() if ln.strip()]
+
     return render(request, "public/subsidy.html", {
         "subsidy": subsidy,
         "gov_resources": resources,
         "quick_actions": quick_actions,
+        "scheme_details_lines": _loc_lines(subsidy.scheme_details, subsidy.scheme_details_hi),
+        "eligibility_lines": _loc_lines(subsidy.eligibility_criteria, subsidy.eligibility_criteria_hi),
+        "required_documents_lines": _loc_lines(subsidy.required_documents, subsidy.required_documents_hi),
     })
 
 
@@ -104,7 +122,7 @@ def testimonials_view(request):
 
 def legal_page_view(request, page_type):
     from .legal_formatter import parse_legal_markdown
-    from .translations import normalize_lang, tr
+    from .translations import normalize_lang, tr, translate_subsidy_line
 
     lang = normalize_lang(getattr(request, "LANGUAGE_CODE", "en"))
     business = BusinessSettings.get_solo()

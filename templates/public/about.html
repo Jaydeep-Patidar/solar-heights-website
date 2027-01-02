@@ -5,7 +5,7 @@
 <section class="page-banner">
   <div class="container">
     <h1>{% tr "about_banner_title" %} {{ site_settings.business_name }}</h1>
-    <p>{% if is_hi and site_settings.business_type_label == "Solar Dealership" %}{% tr "biz_type_dealership" %}{% else %}{{ site_settings.business_type_label }}{% endif %} &bull; {{ site_settings.city }}, {{ site_settings.state }}</p>
+    <p>{% if is_hi and site_settings.primary_business_type.name_hi %}{{ site_settings.primary_business_type.name_hi }}{% elif is_hi and site_settings.business_type_label == "Solar Dealership" %}{% tr "biz_type_dealership" %}{% else %}{{ site_settings.business_type_label }}{% endif %} &bull; {% if is_hi and site_settings.city_hi %}{{ site_settings.city_hi }}{% else %}{{ site_settings.city|place_loc:lang }}{% endif %}, {% if is_hi and site_settings.state_hi %}{{ site_settings.state_hi }}{% else %}{{ site_settings.state|place_loc:lang }}{% endif %}</p>
   </div>
 </section>
 

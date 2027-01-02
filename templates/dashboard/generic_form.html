@@ -15,6 +15,7 @@
     </div>
   </div>
   <div class="p-4">
+    {% include "dashboard/includes/missing_hi_alert.html" %}
     <form method="post" {% if multipart %}enctype="multipart/form-data"{% endif %} novalidate>
       {% csrf_token %}
       {% if form.errors %}

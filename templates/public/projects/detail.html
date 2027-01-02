@@ -14,8 +14,8 @@
       {% for img in project.images.all %}
       <div class="col-md-6 col-lg-4">
         <div class="solar-card overflow-hidden">
-          <img src="{{ img.image.url }}" alt="{{ img.caption|default:project.title }}" class="w-100" style="height:260px;object-fit:cover;" loading="lazy">
-          {% if img.caption %}<div class="p-2 small text-muted text-center">{{ img.caption }}</div>{% endif %}
+          <img src="{{ img.image.url }}" alt="{% if is_hi and img.caption_hi %}{{ img.caption_hi }}{% else %}{{ img.caption|caption_loc:lang|default:project.title }}{% endif %}" class="w-100" style="height:260px;object-fit:cover;" loading="lazy">
+          {% if img.caption or img.caption_hi %}<div class="p-2 small text-muted text-center">{% if is_hi and img.caption_hi %}{{ img.caption_hi }}{% else %}{{ img.caption|caption_loc:lang }}{% endif %}</div>{% endif %}
         </div>
       </div>
       {% empty %}

@@ -40,8 +40,10 @@ def site_context(request):
     qs = request.GET.urlencode()
     suffix = f"?{qs}" if qs else ""
 
-    alt_en_url = f"{localized_path(orig_path, 'en')}{suffix}"
-    alt_hi_url = f"{localized_path(orig_path, 'hi')}{suffix}"
+    alt_en_path = localized_path(orig_path, "en")
+    alt_hi_path = localized_path(orig_path, "hi")
+    alt_en_url = f"{alt_en_path}{suffix}"
+    alt_hi_url = f"{alt_hi_path}{suffix}"
     canonical_rel = localized_path(orig_path, lang)
     try:
         base_host = request.build_absolute_uri("/").rstrip("/")
@@ -101,6 +103,9 @@ def site_context(request):
         "is_hi": is_hi,
         "alt_en_url": alt_en_url,
         "alt_hi_url": alt_hi_url,
+        "alt_en_path": alt_en_path,
+        "alt_hi_path": alt_hi_path,
+        "canonical_rel": canonical_rel,
         "alt_en_abs": alt_en_abs,
         "alt_hi_abs": alt_hi_abs,
         "canonical_url": canonical_url,

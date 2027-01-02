@@ -11,7 +11,7 @@
         <div class="col-lg-7">
           <div class="hero-badge">
             <i class="bi bi-sun-fill text-solar-secondary"></i>
-            <span>{% if is_hi and site_settings.business_type_label == "Solar Dealership" %}{% tr "biz_type_dealership" %}{% else %}{{ site_settings.business_type_label }}{% endif %} &bull; {{ site_settings.city }}, {{ site_settings.state }}</span>
+            <span>{% if is_hi and site_settings.primary_business_type.name_hi %}{{ site_settings.primary_business_type.name_hi }}{% elif is_hi and site_settings.business_type_label == "Solar Dealership" %}{% tr "biz_type_dealership" %}{% else %}{{ site_settings.business_type_label }}{% endif %} &bull; {% if is_hi and site_settings.city_hi %}{{ site_settings.city_hi }}{% else %}{{ site_settings.city|place_loc:lang }}{% endif %}, {% if is_hi and site_settings.state_hi %}{{ site_settings.state_hi }}{% else %}{{ site_settings.state|place_loc:lang }}{% endif %}</span>
           </div>
           <h1 class="mb-3">{% if is_hi %}{{ sec.title_hi|default:"" }}{% if not sec.title_hi %}{% tr "home_hero_title" %}{% endif %}{% else %}{{ sec.title }}{% endif %}</h1>
           {% if sec.subtitle or is_hi %}
@@ -46,7 +46,7 @@
               <div class="hero-placeholder">
                 <i class="bi bi-brightness-high-fill text-solar-secondary mb-3" style="font-size:4rem;"></i>
                 <h4 class="text-white mb-2">{% if is_hi %}घरेलू &bull; व्यावसायिक &bull; औद्योगिक{% else %}Residential &bull; Commercial &bull; Industrial{% endif %}</h4>
-                <p class="small text-white-50 mb-0">Upload your hero solar project image in Admin Dashboard &gt; Branding Settings.</p>
+                <p class="small text-white-50 mb-0">{% if is_hi %}एडमिन डैशबोर्ड &gt; ब्रांडिंग सेटिंग्स से अपनी हीरो सोलर प्रोजेक्ट छवि अपलोड करें।{% else %}Upload your hero solar project image in Admin Dashboard &gt; Branding Settings.{% endif %}</p>
               </div>
             {% endif %}
           </div>
@@ -342,7 +342,7 @@
             </div>
             <p class="text-muted fst-italic">"{% loc_field t "message" %}"</p>
             <div class="fw-bold text-solar-primary">{{ t.customer_name }}</div>
-            <div class="small text-muted">{{ t.location }}{% if t.customer_type %} &bull; {% loc_field t "customer_type" %}{% endif %}</div>
+            <div class="small text-muted">{% loc_field t "location" %}{% if t.customer_type %} &bull; {% loc_field t "customer_type" %}{% endif %}</div>
           </div>
         </div>
         {% endfor %}

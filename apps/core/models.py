@@ -30,6 +30,7 @@ class SingletonModel(models.Model):
 
 class BusinessType(models.Model):
     name = models.CharField(max_length=120, unique=True)
+    name_hi = models.CharField(max_length=120, blank=True, default="", verbose_name="Name (Hindi)")
     slug = models.SlugField(max_length=140, unique=True, blank=True)
     description = models.TextField(blank=True)
     is_custom = models.BooleanField(default=False)
@@ -113,11 +114,15 @@ class BusinessSettings(SingletonModel):
     whatsapp_number = models.CharField(max_length=25, default="8959229474", validators=[validate_phone_number])
     email = models.EmailField(blank=True, help_text="Leave blank until official business email is available.")
     address = models.TextField(default="Dholana, Barnagar Road, Madhya Pradesh, India")
+    address_hi = models.TextField(blank=True, default="", verbose_name="Address (Hindi)")
     city = models.CharField(max_length=100, default="Dholana")
+    city_hi = models.CharField(max_length=100, blank=True, default="", verbose_name="City (Hindi)")
     state = models.CharField(max_length=100, default="Madhya Pradesh")
+    state_hi = models.CharField(max_length=100, blank=True, default="", verbose_name="State (Hindi)")
     country = models.CharField(max_length=100, default="India")
     pincode = models.CharField(max_length=12, blank=True)
     business_hours = models.CharField(max_length=200, default="Mon - Sat: 9:00 AM - 7:00 PM")
+    business_hours_hi = models.CharField(max_length=200, blank=True, default="", verbose_name="Business Hours (Hindi)")
     google_maps_embed_url = models.URLField(max_length=1000, blank=True, help_text="Paste the Google Maps iframe src URL.")
     website_url = models.URLField(blank=True, help_text="Will be updated when client domain is active.")
 
@@ -134,9 +139,11 @@ class BusinessSettings(SingletonModel):
 
     # Header & Footer
     header_cta_label = models.CharField(max_length=50, default="Get a Quote")
+    header_cta_label_hi = models.CharField(max_length=50, blank=True, default="", verbose_name="Header CTA Label (Hindi)")
     footer_about_text = models.TextField(blank=True)
     footer_about_text_hi = models.TextField(blank=True, default="", verbose_name="Footer About Text (Hindi)")
     footer_copyright_text = models.CharField(max_length=255, blank=True)
+    footer_copyright_text_hi = models.CharField(max_length=255, blank=True, default="", verbose_name="Footer Copyright Text (Hindi)")
     whatsapp_default_message = models.CharField(
         max_length=300,
         default="Hello, I would like to enquire about solar solutions.",
@@ -256,6 +263,7 @@ class NavigationItem(models.Model):
     ]
 
     label = models.CharField(max_length=80)
+    label_hi = models.CharField(max_length=80, blank=True, default="", verbose_name="Label (Hindi)")
     url = models.CharField(max_length=255, help_text="Relative path (e.g., /services/) or full URL.")
     location = models.CharField(max_length=20, choices=LOCATION_CHOICES, default="header")
     module_key = models.CharField(max_length=50, blank=True, help_text="Optional module key; item hides automatically when module is disabled.")
@@ -280,7 +288,9 @@ class SubsidyContent(SingletonModel):
         UPDATES_PENDING = "updates_pending", "Updates Pending"
 
     heading = models.CharField(max_length=200, default="PM Surya Ghar: Muft Bijli Yojana")
+    heading_hi = models.CharField(max_length=200, blank=True, default="", verbose_name="Heading (Hindi)")
     scheme_name = models.CharField(max_length=160, default="PM Surya Ghar: Muft Bijli Yojana")
+    scheme_name_hi = models.CharField(max_length=160, blank=True, default="", verbose_name="Scheme Name (Hindi)")
     scheme_status = models.CharField(
         max_length=32,
         choices=SchemeStatus.choices,
@@ -292,19 +302,29 @@ class SubsidyContent(SingletonModel):
         blank=True,
         default="Information on applicable government rooftop solar schemes, eligibility requirements, and official application portals.",
     )
+    subtitle_hi = models.CharField(max_length=350, blank=True, default="", verbose_name="Subtitle (Hindi)")
     overview = models.TextField(
         blank=True,
         default="We provide assistance with documentation and guidance regarding applicable government solar subsidy schemes. Eligibility, applicable subsidy amounts, and disbursement timelines are strictly governed by official central and state government policies.",
     )
+    overview_hi = models.TextField(blank=True, default="", verbose_name="Overview (Hindi)")
     scheme_details = models.TextField(
         blank=True,
         help_text="Enter ONLY verified scheme details from official government notifications.",
+    )
+    scheme_details_hi = models.TextField(
+        blank=True,
+        default="",
+        verbose_name="Scheme Details (Hindi)",
+        help_text="Enter ONLY verified Hindi scheme details from official government notifications.",
     )
     eligibility_criteria = models.TextField(
         blank=True,
         default="Applicable to eligible residential rooftop solar installations as per official PM Surya Ghar guidelines.\nCommercial and industrial connections are not eligible for PM Surya Ghar CFA.",
     )
+    eligibility_criteria_hi = models.TextField(blank=True, default="", verbose_name="Eligibility Criteria (Hindi)")
     required_documents = models.TextField(blank=True)
+    required_documents_hi = models.TextField(blank=True, default="", verbose_name="Required Documents (Hindi)")
 
     # Display toggles
     show_in_calculator = models.BooleanField(
@@ -354,6 +374,7 @@ class SubsidyContent(SingletonModel):
 
     # Official source & verification
     official_portal_label = models.CharField(max_length=150, blank=True, default="PM Surya Ghar Official Portal")
+    official_portal_label_hi = models.CharField(max_length=150, blank=True, default="", verbose_name="Official Portal Label (Hindi)")
     official_portal_url = models.URLField(blank=True, default="https://pmsuryaghar.gov.in")
     is_scheme_verified = models.BooleanField(
         default=False,
@@ -375,7 +396,9 @@ class SubsidyContent(SingletonModel):
     )
     vendor_registration_number = models.CharField(max_length=120, blank=True)
     vendor_registration_name = models.CharField(max_length=200, blank=True)
+    vendor_registration_name_hi = models.CharField(max_length=200, blank=True, default="", verbose_name="Vendor Registration Name (Hindi)")
     vendor_discom_circle = models.CharField(max_length=150, blank=True)
+    vendor_discom_circle_hi = models.CharField(max_length=150, blank=True, default="", verbose_name="Vendor DISCOM Circle (Hindi)")
     vendor_verified_date = models.DateField(null=True, blank=True)
 
     disclaimer_text = models.TextField(
@@ -386,6 +409,7 @@ class SubsidyContent(SingletonModel):
             "quotation amount, advance, balance, or customer payable amount."
         )
     )
+    disclaimer_text_hi = models.TextField(blank=True, default="", verbose_name="Disclaimer Text (Hindi)")
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -409,7 +433,9 @@ class SubsidyContent(SingletonModel):
             return {
                 "registration_number": self.vendor_registration_number.strip(),
                 "registration_name": self.vendor_registration_name.strip(),
+                "registration_name_hi": self.vendor_registration_name_hi.strip(),
                 "discom_circle": self.vendor_discom_circle.strip(),
+                "discom_circle_hi": self.vendor_discom_circle_hi.strip(),
                 "verified_date": self.vendor_verified_date,
             }
         return None
@@ -472,9 +498,12 @@ class GovernmentResource(models.Model):
         OTHER = "other", "Other Official Resource"
 
     title = models.CharField(max_length=160)
+    title_hi = models.CharField(max_length=160, blank=True, default="", verbose_name="Title (Hindi)")
     organization_name = models.CharField(max_length=180)
+    organization_name_hi = models.CharField(max_length=180, blank=True, default="", verbose_name="Organization Name (Hindi)")
     url = models.URLField(max_length=500, help_text="Must be a verified official HTTPS URL.")
     description = models.TextField(blank=True)
+    description_hi = models.TextField(blank=True, default="", verbose_name="Description (Hindi)")
     resource_type = models.CharField(
         max_length=24,
         choices=ResourceType.choices,
@@ -504,6 +533,7 @@ class WebsiteSEOSettings(SingletonModel):
     default_meta_title = models.CharField(max_length=160, blank=True, default="Solar Energy Solutions | Dholana, Madhya Pradesh")
     default_meta_title_hi = models.CharField(max_length=160, blank=True, default="", verbose_name="Default Meta Title (Hindi)")
     title_suffix = models.CharField(max_length=80, blank=True, default="")
+    title_suffix_hi = models.CharField(max_length=80, blank=True, default="", verbose_name="Title Suffix (Hindi)")
     default_meta_description = models.TextField(
         blank=True,
         default="Solar dealership serving Dholana, Barnagar Road, Madhya Pradesh with residential, commercial, and industrial solar solutions.",

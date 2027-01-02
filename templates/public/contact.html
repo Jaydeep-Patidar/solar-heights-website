@@ -20,7 +20,7 @@
               <div class="icon-box mb-0 flex-shrink-0" style="width:42px;height:42px;font-size:1.1rem;"><i class="bi bi-geo-alt"></i></div>
               <div>
                 <div class="fw-semibold">{% tr "contact_address" %}</div>
-                <div class="text-muted small">{{ site_settings.address }}</div>
+                <div class="text-muted small">{% if is_hi and site_settings.address_hi %}{{ site_settings.address_hi }}{% else %}{{ site_settings.address }}{% endif %}</div>
               </div>
             </li>
             <li class="d-flex gap-3">
@@ -44,7 +44,7 @@
               <div class="icon-box mb-0 flex-shrink-0" style="width:42px;height:42px;font-size:1.1rem;"><i class="bi bi-clock"></i></div>
               <div>
                 <div class="fw-semibold">{% tr "contact_hours" %}</div>
-                <div class="text-muted small">{% if is_hi and site_settings.business_hours == "Mon - Sat: 9:00 AM - 7:00 PM" %}{% tr "biz_hours_default" %}{% else %}{{ site_settings.business_hours }}{% endif %}</div>
+                <div class="text-muted small">{% if is_hi and site_settings.business_hours_hi %}{{ site_settings.business_hours_hi }}{% elif is_hi and site_settings.business_hours == "Mon - Sat: 9:00 AM - 7:00 PM" %}{% tr "biz_hours_default" %}{% else %}{{ site_settings.business_hours }}{% endif %}</div>
               </div>
             </li>
             {% endif %}
@@ -65,7 +65,7 @@
             </a>
           </div>
           <div class="ratio ratio-16x9">
-            <iframe src="{{ site_settings.google_maps_embed_url }}" style="border:0;display:block;width:100%;height:100%;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Business Location Map"></iframe>
+            <iframe src="{{ site_settings.google_maps_embed_url }}" style="border:0;display:block;width:100%;height:100%;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="{% if is_hi %}व्यापार स्थान मानचित्र{% else %}Business Location Map{% endif %}"></iframe>
           </div>
         </div>
         {% endif %}

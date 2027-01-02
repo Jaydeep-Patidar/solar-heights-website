@@ -219,7 +219,14 @@ def whatsapp_enquiry_api_view(request):
     wa_target = normalize_whatsapp_number(biz.whatsapp_number)
     if not wa_target:
         return JsonResponse(
-            {"ok": False, "error": "Business WhatsApp number is not configured. Please use the Contact form or call us."},
+            {
+                "ok": False,
+                "error": (
+                    "व्यवसाय का व्हाट्सएप नंबर कॉन्फ़िगर नहीं है। कृपया संपर्क फ़ॉर्म का उपयोग करें या हमें कॉल करें।"
+                    if lang == "hi"
+                    else "Business WhatsApp number is not configured. Please use the Contact form or call us."
+                ),
+            },
             status=400,
         )
 
@@ -249,14 +256,15 @@ def whatsapp_enquiry_api_view(request):
 
     if not _check_rate_limit(request, "whatsapp_enquiry", max_hits=10, window_seconds=300):
         return JsonResponse(
-            {"ok": False, "error": "Too many enquiries submitted in a short time. Please try again in a few minutes."},
+            {"ok": False, "error": tr("contact_rate_limit", lang)},
             status=429,
         )
 
-    form = WhatsAppEnquiryForm(payload)
+    form = WhatsAppEnquiryForm(payload, lang=lang)
     if not form.is_valid():
         field_errors = {k: [str(err) for err in v] for k, v in form.errors.items()}
-        first_error = next((errs[0] for errs in field_errors.values() if errs), "Please check the required fields.")
+        default_err = "कृपया आवश्यक फ़ील्ड सही से भरें।" if lang == "hi" else "Please check the required fields."
+        first_error = next((errs[0] for errs in field_errors.values() if errs), default_err)
         return JsonResponse({"ok": False, "error": first_error, "errors": field_errors}, status=400)
 
     cd = form.cleaned_data

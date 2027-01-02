@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% load solar_tags %}
-{% block title %}{% if is_hi %}{% loc_field product "name" %}{% else %}{{ product.meta_title|default:product.name }}{% endif %} | {{ site_settings.business_name }}{% endblock %}
-{% if product.meta_description %}{% block meta_description %}{{ product.meta_description }}{% endblock %}{% endif %}
+{% block title %}{% if is_hi and product.meta_title_hi %}{{ product.meta_title_hi }}{% elif is_hi %}{% loc_field product "name" %}{% else %}{{ product.meta_title|default:product.name }}{% endif %} | {{ site_settings.business_name }}{% endblock %}
+{% if product.meta_description or product.meta_description_hi %}{% block meta_description %}{% if is_hi and product.meta_description_hi %}{{ product.meta_description_hi }}{% else %}{{ product.meta_description }}{% endif %}{% endblock %}{% endif %}
 {% block content %}
 <section class="page-banner">
   <div class="container">
-    <nav aria-label="breadcrumb" class="mb-2">
+    <nav aria-label="{% if is_hi %}नेविगेशन पथ{% else %}breadcrumb{% endif %}" class="mb-2">
       <ol class="breadcrumb small mb-0">
         <li class="breadcrumb-item"><a href="{% lurl 'core:home' %}" class="text-white-50">{% tr "nav_home" %}</a></li>
         <li class="breadcrumb-item"><a href="{% lurl 'cms:product_list' %}" class="text-white-50">{% tr "nav_products" %}</a></li>
@@ -26,15 +26,15 @@
           {% if primary %}
             <div class="product-gallery-stage">
               {% if gallery_images|length > 1 %}
-              <button type="button" class="product-gallery-nav prev" id="galleryPrevBtn" aria-label="Previous image">
+              <button type="button" class="product-gallery-nav prev" id="galleryPrevBtn" aria-label="{% if is_hi %}पिछली तस्वीर{% else %}Previous image{% endif %}">
                 <i class="bi bi-chevron-left"></i>
               </button>
               {% endif %}
-              <button type="button" class="product-gallery-main-btn" id="galleryZoomBtn" data-bs-toggle="modal" data-bs-target="#productLightboxModal" aria-label="View full-size image">
+              <button type="button" class="product-gallery-main-btn" id="galleryZoomBtn" data-bs-toggle="modal" data-bs-target="#productLightboxModal" aria-label="{% if is_hi %}पूरी तस्वीर देखें{% else %}View full-size image{% endif %}">
                 <img src="{{ primary.image.url }}" alt="{{ primary.alt_text|default:product.name }}" id="productMainImage" class="product-gallery-main-img">
               </button>
               {% if gallery_images|length > 1 %}
-              <button type="button" class="product-gallery-nav next" id="galleryNextBtn" aria-label="Next image">
+              <button type="button" class="product-gallery-nav next" id="galleryNextBtn" aria-label="{% if is_hi %}अगली तस्वीर{% else %}Next image{% endif %}">
                 <i class="bi bi-chevron-right"></i>
               </button>
               <span class="product-gallery-badge product-gallery-counter" id="galleryCounter">1 / {{ gallery_images|length }}</span>
@@ -46,7 +46,7 @@
           {% endif %}
         </div>
         {% if gallery_images|length > 1 %}
-        <div class="row g-2" id="productThumbs" role="group" aria-label="Product images">
+        <div class="row g-2" id="productThumbs" role="group" aria-label="{% if is_hi %}उत्पाद की तस्वीरें{% else %}Product images{% endif %}">
           {% for img in gallery_images %}
           <div class="col-3">
             <button
@@ -55,10 +55,10 @@
               data-img-src="{{ img.image.url }}"
               data-img-alt="{{ img.alt_text|default:product.name }}"
               data-img-index="{{ forloop.counter0 }}"
-              aria-label="View image {{ forloop.counter }} of {{ gallery_images|length }}"
+              aria-label="{% if is_hi %}तस्वीर {{ forloop.counter }} / {{ gallery_images|length }} देखें{% else %}View image {{ forloop.counter }} of {{ gallery_images|length }}{% endif %}"
               aria-pressed="{% if primary and img.pk == primary.pk %}true{% elif not primary and forloop.first %}true{% else %}false{% endif %}"
             >
-              <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}">
+              <img src="{{ img.image.url }}" alt="{% if is_hi and img.alt_text_hi %}{{ img.alt_text_hi }}{% else %}{{ img.alt_text|default:product.name }}{% endif %}">
             </button>
           </div>
           {% endfor %}
@@ -70,19 +70,19 @@
           <div class="modal-dialog modal-dialog-centered modal-xl">
             <div class="modal-content">
               <div class="modal-header">
-                <h5 class="modal-title fs-6" id="productLightboxTitle">{{ product.name }}</h5>
+                <h5 class="modal-title fs-6" id="productLightboxTitle">{% loc_field product "name" %}</h5>
                 <span class="badge bg-secondary-subtle text-dark ms-2{% if gallery_images|length <= 1 %} d-none{% endif %}" id="lightboxCounter">1 / {{ gallery_images|length }}</span>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% if is_hi %}बंद करें{% else %}Close{% endif %}"></button>
               </div>
               <div class="modal-body text-center position-relative bg-light p-2 p-md-3">
                 {% if gallery_images|length > 1 %}
-                <button type="button" class="product-gallery-nav prev" id="lightboxPrevBtn" aria-label="Previous image">
+                <button type="button" class="product-gallery-nav prev" id="lightboxPrevBtn" aria-label="{% if is_hi %}पिछली तस्वीर{% else %}Previous image{% endif %}">
                   <i class="bi bi-chevron-left"></i>
                 </button>
                 {% endif %}
                 <img src="{{ primary.image.url }}" alt="{{ primary.alt_text|default:product.name }}" id="lightboxImage" class="img-fluid rounded" style="max-height:78vh;object-fit:contain;">
                 {% if gallery_images|length > 1 %}
-                <button type="button" class="product-gallery-nav next" id="lightboxNextBtn" aria-label="Next image">
+                <button type="button" class="product-gallery-nav next" id="lightboxNextBtn" aria-label="{% if is_hi %}अगली तस्वीर{% else %}Next image{% endif %}">
                   <i class="bi bi-chevron-right"></i>
                 </button>
                 {% endif %}
@@ -100,7 +100,7 @@
           <span class="badge bg-secondary-subtle text-dark">{% with av_key="avail_"|add:product.availability %}{% tr av_key product.get_availability_display %}{% endwith %}</span>
         </div>
         <h3 class="text-solar-primary mb-3">
-          {% if product.price %}{{ product.price|inr }} <span class="fs-6 text-muted fw-normal">/ {{ product.unit|default:"unit" }}</span>{% else %}{% tr "request_best_price" %}{% endif %}
+          {% if product.price %}{{ product.price|inr }} <span class="fs-6 text-muted fw-normal">/ {{ product.unit|default:"unit"|unit_loc:lang }}</span>{% else %}{% tr "request_best_price" %}{% endif %}
         </h3>
         {% loc_field product "description" as p_desc %}
         {% loc_field product "short_description" as p_short %}
@@ -118,7 +118,7 @@
           <tbody>
             {% for k, v in product.specs_list %}
             <tr>
-              <th class="bg-light" style="width:42%;">{{ k }}</th>
+              <th class="bg-light" style="width:42%;">{{ k|spec_key_loc:lang }}</th>
               <td>{{ v }}</td>
             </tr>
             {% endfor %}

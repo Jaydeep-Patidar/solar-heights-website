@@ -22,7 +22,7 @@
           </div>
           <p class="text-muted fst-italic">"{% loc_field t "message" %}"</p>
           <div class="fw-bold text-solar-primary">{{ t.customer_name }}</div>
-          <div class="small text-muted">{{ t.location }}{% if t.customer_type %} &bull; {% loc_field t "customer_type" %}{% endif %}</div>
+          <div class="small text-muted">{% loc_field t "location" %}{% if t.customer_type %} &bull; {% loc_field t "customer_type" %}{% endif %}</div>
         </div>
       </div>
       {% endfor %}

@@ -1,0 +1,11 @@
+{% load solar_tags %}{% missing_hi_labels form as hi_missing %}{% if hi_missing %}
+<div class="alert alert-warning small d-flex gap-2 align-items-start mb-3">
+  <i class="bi bi-translate fs-6 mt-1 flex-shrink-0"></i>
+  <div>
+    <strong>Missing Hindi Content ({{ hi_missing|length }}):</strong>
+    The following Hindi fields are currently blank while their English counterparts are filled:
+    <span class="fw-semibold">{{ hi_missing|join:", " }}</span>.
+    Existing English content remains safe and unchanged.
+  </div>
+</div>
+{% endif %}

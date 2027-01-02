@@ -100,6 +100,7 @@ def calculate_solar_estimate(
         "eligible_category": subsidy_calc["is_eligible"],
         "estimated_amount": float(subsidy_calc["estimated_amount"]) if show_subsidy and subsidy_calc["is_eligible"] else None,
         "scheme_name": subsidy_calc["scheme_name"],
+        "scheme_name_hi": (subsidy_cfg.scheme_name_hi or "").strip(),
         "scheme_status": subsidy_calc["scheme_status"],
         "scheme_status_display": subsidy_calc["scheme_status_display"],
         "is_scheme_verified": subsidy_calc["is_scheme_verified"],

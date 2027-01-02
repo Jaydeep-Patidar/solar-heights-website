@@ -5,11 +5,12 @@
 <div class="dash-card">
   <div class="dash-card-header"><h6 class="mb-0 fw-bold">Meta Tags, Sitemap &amp; Robots.txt</h6></div>
   <div class="p-4">
+    {% include "dashboard/includes/missing_hi_alert.html" %}
     <form method="post" enctype="multipart/form-data">
       {% csrf_token %}
       <div class="row g-3">
         {% for field in form %}
-        <div class="{% if field.name in 'default_meta_description,robots_txt_extra' %}col-12{% else %}col-md-6{% endif %}">
+        <div class="{% if field.name in 'default_meta_description,default_meta_description_hi,robots_txt_extra' %}col-12{% else %}col-md-6{% endif %}">
           <label class="form-label fw-semibold">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
           {{ field }}
           {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}

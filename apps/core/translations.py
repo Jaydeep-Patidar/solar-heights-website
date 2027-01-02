@@ -493,6 +493,22 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     "sub_status_open": {"en": "Applications Open", "hi": "आवेदन खुले हैं"},
     "sub_status_paused": {"en": "Temporarily Paused", "hi": "अस्थायी रूप से रुका हुआ"},
     "sub_status_limited": {"en": "Limited Slots", "hi": "सीमित स्लॉट"},
+    "calc_disclaimer_hi": {
+        "en": "These calculations are estimates only. Actual generation, savings, installation cost, and payback depend on location, roof direction, shading, electricity tariff, equipment, system design, and actual performance.",
+        "hi": "ये गणनाएँ केवल अनुमानित हैं। वास्तविक बिजली उत्पादन, बचत, इंस्टॉलेशन लागत और पेबैक अवधि आपके स्थान, छत की दिशा, छाया, बिजली दर, उपकरण, सिस्टम डिज़ाइन और वास्तविक प्रदर्शन पर निर्भर करती है।",
+    },
+    "calc_elig_res_ongrid": {
+        "en": "Indicative estimate for eligible Residential On-Grid system.",
+        "hi": "पात्र घरेलू ऑन-ग्रिड (Residential On-Grid) सिस्टम के लिए अनुमानित सब्सिडी। अंतिम स्वीकृति सरकारी नियमों, DISCOM सत्यापन और पात्रता के अधीन है।",
+    },
+    "calc_elig_not_res": {
+        "en": "PM Surya Ghar CFA is only applicable to eligible residential rooftop connections.",
+        "hi": "पीएम सूर्य घर सब्सिडी (CFA) केवल पात्र घरेलू रूफटॉप कनेक्शन के लिए लागू है। व्यावसायिक या औद्योगिक कनेक्शन इसके लिए पात्र नहीं हैं।",
+    },
+    "calc_elig_not_ongrid": {
+        "en": "PM Surya Ghar CFA applies to grid-connected (On-Grid) rooftop solar systems.",
+        "hi": "पीएम सूर्य घर सब्सिडी (CFA) केवल ग्रिड-कनेक्टेड (On-Grid) रूफटॉप सोलर सिस्टम पर लागू होती है।",
+    },
     "sub_qa_apply": {"en": "Apply for Subsidy", "hi": "सब्सिडी के लिए आवेदन"},
     "sub_qa_vendors": {"en": "Check Registered Vendors", "hi": "पंजीकृत वेंडर देखें"},
     "sub_qa_guidelines": {"en": "Scheme Guidelines", "hi": "योजना दिशा-निर्देश"},
@@ -606,9 +622,12 @@ def tr(key: str, lang: str = "en", default: str | None = None) -> str:
 
 
 def localize_nav_label(item, lang: str = "en") -> str:
-    """Return Hindi label for known built-in nav items when lang=='hi', else item.label."""
+    """Return Hindi label from item.label_hi (or built-in nav catalog) when lang=='hi', else item.label."""
     if normalize_lang(lang) != "hi":
         return item.label
+    label_hi = (getattr(item, "label_hi", "") or "").strip()
+    if label_hi:
+        return label_hi
     key = NAV_URL_TO_KEY.get((item.url or "").strip()) or MODULE_KEY_TO_NAV_KEY.get(item.module_key or "")
     if key:
         return tr(key, "hi", item.label)
@@ -649,3 +668,160 @@ def strip_lang_prefix(path: str) -> str:
     if clean.startswith("/hi/"):
         return clean[3:]
     return clean
+
+
+SPEC_KEY_HI = {
+    "wattage": "वॉटेज (क्षमता)",
+    "cell type": "सेल प्रकार",
+    "panel type": "पैनल प्रकार",
+    "efficiency": "दक्षता (एफिशिएंसी)",
+    "maximum voltage": "अधिकतम वोल्टेज",
+    "maximum current": "अधिकतम करंट",
+    "rated power": "रेटेड पावर",
+    "inverter type": "इन्वर्टर प्रकार",
+    "rated voltage": "रेटेड वोल्टेज",
+    "output voltage": "आउटपुट वोल्टेज",
+    "frequency": "आवृत्ति (फ़्रीक्वेंसी)",
+    "battery compatibility": "बैटरी अनुकूलता",
+    "display": "डिस्प्ले",
+    "application": "उपयोग",
+    "capacity": "क्षमता",
+    "battery type": "बैटरी प्रकार",
+    "nominal voltage": "नॉमिनल वोल्टेज",
+    "technology": "तकनीक",
+    "maintenance": "रखरखाव",
+    "installation": "इंस्टॉलेशन",
+    "type": "प्रकार",
+    "battery voltage": "बैटरी वोल्टेज",
+    "output": "आउटपुट",
+    "material": "सामग्री",
+    "finish": "फिनिश",
+    "compatibility": "अनुकूलता",
+    "design": "डिज़ाइन",
+    "size": "आकार",
+    "voltage rating": "वोल्टेज रेटिंग",
+    "insulation": "इंसुलेशन",
+    "uv resistant": "UV प्रतिरोधी",
+    "protection": "सुरक्षा",
+    "set": "सेट",
+    "enclosure": "एनक्लोज़र",
+    "voltage": "वोल्टेज",
+}
+
+UNIT_HI = {
+    "piece": "पीस",
+    "set": "सेट",
+    "meter": "मीटर",
+    "pair": "जोड़ी",
+    "unit": "यूनिट",
+    "kw": "kW",
+}
+
+PROJECT_CAPTION_HI = {
+    "5kw residential rooftop solar installation": "5kW घरेलू रूफटॉप सोलर इंस्टॉलेशन",
+    "3kw residential rooftop solar installation": "3kW घरेलू रूफटॉप सोलर इंस्टॉलेशन",
+    "alt: close-up view of solar panel cells": "सोलर पैनल सेल्स का नज़दीकी दृश्य",
+    "close-up view of solar panel cells": "सोलर पैनल सेल्स का नज़दीकी दृश्य",
+    "inventer": "सोलर इन्वर्टर",
+    "inverter": "सोलर इन्वर्टर",
+    "holder stand": "माउंटिंग स्टैंड",
+    "pannel": "सोलर पैनल",
+    "panel": "सोलर पैनल",
+    "rooftop": "रूफटॉप सोलर सेटअप",
+    "agrisolar": "कृषि सोलर सिस्टम",
+    "industrialsolar": "औद्योगिक सोलर प्लांट",
+}
+
+SUBSIDY_LINE_HI = {
+    # scheme_details
+    "- subsidy of ₹30,000 per kw for the first 2 kw.": "- पहले 2 kW के लिए ₹30,000 प्रति kW की सब्सिडी।",
+    "- additional subsidy of ₹18,000 for the third kw.": "- तीसरे kW के लिए ₹18,000 की अतिरिक्त सब्सिडी।",
+    "- maximum subsidy of ₹78,000 for systems of 3 kw and above.": "- 3 kW और उससे अधिक के सिस्टम पर अधिकतम ₹78,000 की सब्सिडी।",
+    "- subsidy is applicable to eligible residential consumers.": "- सब्सिडी पात्र घरेलू बिजली उपभोक्ताओं के लिए लागू है।",
+    "- applications must be submitted through the official pm surya ghar national portal.": "- आवेदन आधिकारिक पीएम सूर्य घर राष्ट्रीय पोर्टल के माध्यम से जमा किया जाना चाहिए।",
+    "- consumers must select an eligible registered vendor.": "- उपभोक्ताओं को एक पात्र पंजीकृत वेंडर का चयन करना होगा।",
+    "- final subsidy approval and disbursement are subject to government guidelines and discom verification.": "- अंतिम सब्सिडी स्वीकृति और भुगतान सरकारी दिशा-निर्देशों तथा DISCOM सत्यापन के अधीन है।",
+    # eligibility_criteria
+    "1. the applicant must be a residential electricity consumer.": "1. आवेदक एक घरेलू बिजली उपभोक्ता होना चाहिए।",
+    "2. the applicant must have a valid electricity connection with the local discom.": "2. आवेदक के पास स्थानीय DISCOM का वैध बिजली कनेक्शन होना चाहिए।",
+    "3. the rooftop solar system must be grid-connected.": "3. रूफटॉप सोलर सिस्टम ग्रिड-कनेक्टेड (On-Grid) होना चाहिए।",
+    "4. the applicant must apply through the official pm surya ghar national portal.": "4. आवेदक को आधिकारिक पीएम सूर्य घर राष्ट्रीय पोर्टल पर आवेदन करना होगा।",
+    "5. installation must be completed through an eligible registered vendor.": "5. इंस्टॉलेशन किसी पात्र पंजीकृत वेंडर द्वारा पूरा किया जाना चाहिए।",
+    "6. the installation must comply with applicable government technical and scheme requirements.": "6. इंस्टॉलेशन लागू सरकारी तकनीकी और योजना मानकों के अनुरूप होना चाहिए।",
+    "7. the applicant must complete the required inspection and documentation process.": "7. आवेदक को आवश्यक निरीक्षण और दस्तावेज़ीकरण प्रक्रिया पूरी करनी होगी।",
+    # required_documents
+    "1. latest electricity bill.": "1. नवीनतम बिजली बिल।",
+    "2. electricity consumer account number.": "2. बिजली उपभोक्ता खाता संख्या (Consumer Number)।",
+    "3. registered mobile number.": "3. पंजीकृत मोबाइल नंबर।",
+    "4. email address.": "4. ईमेल पता।",
+    "5. bank account details.": "5. बैंक खाता विवरण।",
+    "6. cancelled cheque or required bank proof.": "6. कैंसिल्ड चेक या आवश्यक बैंक प्रमाण।",
+    "7. other documents requested by the official portal or discom during the application process.": "7. आवेदन प्रक्रिया के दौरान आधिकारिक पोर्टल या DISCOM द्वारा मांगे गए अन्य दस्तावेज़।",
+    "note: actual document requirements may vary depending on the application stage and official portal instructions.": "नोट: वास्तविक दस्तावेज़ों की आवश्यकता आवेदन चरण और आधिकारिक पोर्टल के निर्देशों के अनुसार बदल सकती है।",
+}
+
+
+def translate_spec_key(key: str, lang: str = "en") -> str:
+    clean = str(key or "").strip().strip('"').strip("'")
+    if normalize_lang(lang) != "hi":
+        return clean
+    return SPEC_KEY_HI.get(clean.lower(), clean)
+
+
+def translate_unit(unit: str, lang: str = "en") -> str:
+    clean = str(unit or "unit").strip()
+    if normalize_lang(lang) != "hi":
+        return clean
+    return UNIT_HI.get(clean.lower(), clean)
+
+
+def translate_caption(caption: str, lang: str = "en") -> str:
+    clean = str(caption or "").strip()
+    if normalize_lang(lang) != "hi":
+        return clean
+    return PROJECT_CAPTION_HI.get(clean.lower(), clean)
+
+
+def translate_subsidy_line(line: str, lang: str = "en") -> str:
+    clean = str(line or "").strip()
+    if normalize_lang(lang) != "hi" or not clean:
+        return clean
+    return SUBSIDY_LINE_HI.get(clean.lower(), clean)
+
+
+WA_REQ_HI = {
+    "residential solar": "घरेलू सोलर",
+    "commercial solar": "व्यावसायिक सोलर",
+    "industrial solar": "औद्योगिक सोलर",
+    "solar panel": "सोलर पैनल",
+    "solar installation": "सोलर इंस्टॉलेशन",
+    "solar maintenance": "सोलर मेंटेनेंस",
+    "solar calculator enquiry": "सोलर कैलकुलेटर पूछताछ",
+    "other": "अन्य",
+}
+
+
+def translate_wa_requirement(req: str, lang: str = "en") -> str:
+    clean = str(req or "").strip()
+    if normalize_lang(lang) != "hi" or not clean:
+        return clean
+    return WA_REQ_HI.get(clean.lower(), clean)
+
+
+PLACE_HI = {
+    "dhar": "धार",
+    "madhya pradesh": "मध्य प्रदेश",
+    "dholana": "ढोलना",
+    "barnagar": "बड़नगर",
+    "badnawar": "बदनावर",
+    "indore": "इंदौर",
+    "ujjain": "उज्जैन",
+    "india": "भारत",
+}
+
+
+def translate_place(name: str, lang: str = "en") -> str:
+    clean = str(name or "").strip()
+    if normalize_lang(lang) != "hi" or not clean:
+        return clean
+    return PLACE_HI.get(clean.lower(), clean)

@@ -5,11 +5,12 @@
 <div class="dash-card">
   <div class="dash-card-header"><h6 class="mb-0 fw-bold">Backend Calculation Parameters</h6></div>
   <div class="p-4">
+    {% include "dashboard/includes/missing_hi_alert.html" %}
     <form method="post">
       {% csrf_token %}
       <div class="row g-3">
         {% for field in form %}
-        <div class="{% if field.name in 'subsidy_note,disclaimer_text' %}col-12{% else %}col-md-6{% endif %}">
+        <div class="{% if field.name in 'subsidy_note,subsidy_note_hi,disclaimer_text,disclaimer_text_hi' %}col-12{% else %}col-md-6{% endif %}">
           {% if field.field.widget.input_type == "checkbox" %}
             <div class="form-check form-switch mt-2">{{ field }} <label class="form-check-label fw-semibold">{{ field.label }}</label></div>
           {% else %}

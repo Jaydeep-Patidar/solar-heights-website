@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% load solar_tags %}
-{% block title %}{% if is_hi %}{% loc_field service "title" %}{% else %}{{ service.meta_title|default:service.title }}{% endif %} | {{ site_settings.business_name }}{% endblock %}
-{% if service.meta_description %}{% block meta_description %}{{ service.meta_description }}{% endblock %}{% endif %}
+{% block title %}{% if is_hi and service.meta_title_hi %}{{ service.meta_title_hi }}{% elif is_hi %}{% loc_field service "title" %}{% else %}{{ service.meta_title|default:service.title }}{% endif %} | {{ site_settings.business_name }}{% endblock %}
+{% if service.meta_description or service.meta_description_hi %}{% block meta_description %}{% if is_hi and service.meta_description_hi %}{{ service.meta_description_hi }}{% else %}{{ service.meta_description }}{% endif %}{% endblock %}{% endif %}
 {% block content %}
 <section class="page-banner">
   <div class="container">
-    <nav aria-label="breadcrumb" class="mb-2">
+    <nav aria-label="{% if is_hi %}नेविगेशन पथ{% else %}breadcrumb{% endif %}" class="mb-2">
       <ol class="breadcrumb small mb-0">
         <li class="breadcrumb-item"><a href="{% lurl 'core:home' %}" class="text-white-50">{% tr "nav_home" %}</a></li>
         <li class="breadcrumb-item"><a href="{% lurl 'cms:service_list' %}" class="text-white-50">{% tr "nav_services" %}</a></li>

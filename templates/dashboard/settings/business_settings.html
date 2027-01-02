@@ -8,6 +8,7 @@
     <a href="{% url 'dashboard:branding_settings' %}" class="btn btn-sm btn-outline-primary">Branding &amp; Colors</a>
   </div>
   <div class="p-4">
+    {% include "dashboard/includes/missing_hi_alert.html" %}
     <form method="post" novalidate>
       {% csrf_token %}
       {% if form.errors %}
@@ -22,7 +23,7 @@
       {% endif %}
       <div class="row g-3">
         {% for field in form %}
-        <div class="{% if field.name in 'address,short_description,about_intro,mission,vision,values,expertise,footer_about_text,privacy_policy,terms_and_conditions,disclaimer,enabled_business_types' %}col-12{% else %}col-md-6{% endif %}">
+        <div class="{% if field.name in 'address,address_hi,short_description,short_description_hi,about_intro,about_intro_hi,mission,mission_hi,vision,vision_hi,values,values_hi,expertise,expertise_hi,footer_about_text,footer_about_text_hi,privacy_policy,privacy_policy_hi,terms_and_conditions,terms_and_conditions_hi,disclaimer,disclaimer_hi,enabled_business_types' %}col-12{% else %}col-md-6{% endif %}">
           {% if field.field.widget.input_type == "checkbox" %}
             <div class="form-check form-switch mt-2">
               {{ field }} <label class="form-check-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>

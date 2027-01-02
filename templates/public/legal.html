@@ -4,7 +4,7 @@
 {% block content %}
 <section class="page-banner">
   <div class="container">
-    <nav aria-label="breadcrumb" class="mb-2">
+    <nav aria-label="{% if is_hi %}नेविगेशन पथ{% else %}breadcrumb{% endif %}" class="mb-2">
       <ol class="breadcrumb small mb-0">
         <li class="breadcrumb-item"><a href="{% lurl 'core:home' %}" class="text-white-50">{% tr "nav_home" %}</a></li>
         <li class="breadcrumb-item active text-white" aria-current="page">{{ page_title }}</li>
@@ -46,7 +46,7 @@
           <div class="text-uppercase fw-bold small text-solar-primary mb-2 pb-2 border-bottom" style="letter-spacing:0.06em;">
             <i class="bi bi-list-ul me-1"></i>{% tr "legal_on_this_page" %}
           </div>
-          <nav class="legal-toc" aria-label="Table of contents">
+          <nav class="legal-toc" aria-label="{% if is_hi %}विषय सूची{% else %}Table of contents{% endif %}">
             {% for item in legal_toc %}
             <a href="#{{ item.id }}" class="legal-toc-link">{{ item.label }}</a>
             {% endfor %}

@@ -6,11 +6,12 @@
   <div class="dash-card-header"><h6 class="mb-0 fw-bold">Default Quotation Terms &amp; Branding</h6></div>
   <div class="p-4">
     <p class="small text-muted">Changes apply to <strong>new quotations only</strong>. Historical quotations preserve their original business/terms snapshot.</p>
+    {% include "dashboard/includes/missing_hi_alert.html" %}
     <form method="post" enctype="multipart/form-data">
       {% csrf_token %}
       <div class="row g-3">
         {% for field in form %}
-        <div class="{% if field.name in 'default_scope_of_work,default_payment_terms,default_warranty_terms,default_terms_and_conditions' %}col-12{% else %}col-md-6{% endif %}">
+        <div class="{% if field.name in 'default_scope_of_work,default_scope_of_work_hi,default_payment_terms,default_payment_terms_hi,default_warranty_terms,default_warranty_terms_hi,default_terms_and_conditions,default_terms_and_conditions_hi' %}col-12{% else %}col-md-6{% endif %}">
           {% if field.field.widget.input_type == "checkbox" %}
             <div class="form-check form-switch mt-2">{{ field }} <label class="form-check-label fw-semibold">{{ field.label }}</label></div>
           {% else %}

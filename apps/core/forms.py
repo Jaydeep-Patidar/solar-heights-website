@@ -46,10 +46,13 @@ class BusinessSettingsForm(forms.ModelForm):
             "mission", "mission_hi", "vision", "vision_hi", "values", "values_hi",
             "expertise", "expertise_hi", "service_coverage", "service_coverage_hi",
             "phone_number", "alternate_phone", "whatsapp_number", "email",
-            "address", "city", "state", "country", "pincode", "business_hours",
+            "address", "address_hi", "city", "city_hi", "state", "state_hi", "country", "pincode",
+            "business_hours", "business_hours_hi",
             "google_maps_embed_url", "website_url", "gstin", "gstin_verified",
             "facebook_url", "instagram_url", "youtube_url", "linkedin_url", "twitter_url",
-            "header_cta_label", "footer_about_text", "footer_about_text_hi", "footer_copyright_text",
+            "header_cta_label", "header_cta_label_hi",
+            "footer_about_text", "footer_about_text_hi",
+            "footer_copyright_text", "footer_copyright_text_hi",
             "whatsapp_default_message", "floating_whatsapp_enabled",
             "privacy_policy", "privacy_policy_hi", "terms_and_conditions", "terms_and_conditions_hi",
             "disclaimer", "disclaimer_hi",
@@ -102,7 +105,7 @@ class BrandingSettingsForm(forms.ModelForm):
 class BusinessTypeForm(forms.ModelForm):
     class Meta:
         model = BusinessType
-        fields = ["name", "description", "is_custom", "is_active", "display_order"]
+        fields = ["name", "name_hi", "description", "is_custom", "is_active", "display_order"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -137,7 +140,7 @@ class HomepageSectionForm(forms.ModelForm):
 class NavigationItemForm(forms.ModelForm):
     class Meta:
         model = NavigationItem
-        fields = ["label", "url", "location", "module_key", "open_in_new_tab", "is_visible", "display_order"]
+        fields = ["label", "label_hi", "url", "location", "module_key", "open_in_new_tab", "is_visible", "display_order"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -173,15 +176,23 @@ class SubsidyContentForm(forms.ModelForm):
     class Meta:
         model = SubsidyContent
         fields = [
-            "scheme_name", "heading", "scheme_status", "subtitle",
+            "scheme_name", "scheme_name_hi",
+            "heading", "heading_hi",
+            "scheme_status",
+            "subtitle", "subtitle_hi",
             "show_in_calculator", "show_in_quotations",
             "slab_1_kw_amount", "slab_2_kw_amount", "slab_3_kw_max_amount", "max_subsidy_cap",
-            "official_portal_label", "official_portal_url",
+            "official_portal_label", "official_portal_label_hi", "official_portal_url",
             "is_scheme_verified", "last_verified_date",
             "vendor_registered_verified", "vendor_registration_number",
-            "vendor_registration_name", "vendor_discom_circle", "vendor_verified_date",
-            "overview", "scheme_details", "eligibility_criteria",
-            "required_documents", "disclaimer_text",
+            "vendor_registration_name", "vendor_registration_name_hi",
+            "vendor_discom_circle", "vendor_discom_circle_hi",
+            "vendor_verified_date",
+            "overview", "overview_hi",
+            "scheme_details", "scheme_details_hi",
+            "eligibility_criteria", "eligibility_criteria_hi",
+            "required_documents", "required_documents_hi",
+            "disclaimer_text", "disclaimer_text_hi",
         ]
         widgets = {
             "last_verified_date": forms.DateInput(attrs={"type": "date", "class": "form-control"}),
@@ -238,8 +249,11 @@ class GovernmentResourceForm(forms.ModelForm):
     class Meta:
         model = GovernmentResource
         fields = [
-            "title", "organization_name", "url", "resource_type",
-            "description", "is_verified", "last_verified_date",
+            "title", "title_hi",
+            "organization_name", "organization_name_hi",
+            "url", "resource_type",
+            "description", "description_hi",
+            "is_verified", "last_verified_date",
             "is_active", "display_order",
         ]
         widgets = {
@@ -267,7 +281,8 @@ class WebsiteSEOSettingsForm(forms.ModelForm):
     class Meta:
         model = WebsiteSEOSettings
         fields = [
-            "default_meta_title", "default_meta_title_hi", "title_suffix",
+            "default_meta_title", "default_meta_title_hi",
+            "title_suffix", "title_suffix_hi",
             "default_meta_description", "default_meta_description_hi",
             "default_meta_keywords", "og_image", "canonical_base_url",
             "google_analytics_id", "robots_txt_extra",

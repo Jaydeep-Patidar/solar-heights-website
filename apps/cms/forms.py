@@ -46,7 +46,7 @@ class ServiceForm(forms.ModelForm):
             "description", "description_hi",
             "key_features", "key_features_hi",
             "image", "is_featured", "is_published", "display_order",
-            "meta_title", "meta_description",
+            "meta_title", "meta_title_hi", "meta_description", "meta_description_hi",
         ]
 
     def __init__(self, *args, **kwargs):
@@ -73,7 +73,7 @@ class ProductForm(forms.ModelForm):
             "description", "description_hi",
             "technical_specifications", "warranty_details", "warranty_details_hi",
             "price", "unit", "default_gst_rate", "availability", "is_featured", "is_published",
-            "display_order", "meta_title", "meta_description",
+            "display_order", "meta_title", "meta_title_hi", "meta_description", "meta_description_hi",
         ]
 
     def __init__(self, *args, **kwargs):
@@ -84,7 +84,7 @@ class ProductForm(forms.ModelForm):
 class ProductImageForm(forms.ModelForm):
     class Meta:
         model = ProductImage
-        fields = ["image", "alt_text", "is_primary", "display_order"]
+        fields = ["image", "alt_text", "alt_text_hi", "is_primary", "display_order"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -111,7 +111,7 @@ class ProjectForm(forms.ModelForm):
 class ProjectImageForm(forms.ModelForm):
     class Meta:
         model = ProjectImage
-        fields = ["image", "caption", "is_primary", "display_order"]
+        fields = ["image", "caption", "caption_hi", "is_primary", "display_order"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -122,7 +122,7 @@ class TestimonialForm(forms.ModelForm):
     class Meta:
         model = Testimonial
         fields = [
-            "customer_name", "location", "customer_type", "customer_type_hi",
+            "customer_name", "location", "location_hi", "customer_type", "customer_type_hi",
             "rating", "message", "message_hi", "is_approved", "is_featured", "display_order",
         ]
 
@@ -134,7 +134,7 @@ class TestimonialForm(forms.ModelForm):
 class FAQForm(forms.ModelForm):
     class Meta:
         model = FAQ
-        fields = ["question", "question_hi", "answer", "answer_hi", "category", "is_published", "display_order"]
+        fields = ["question", "question_hi", "answer", "answer_hi", "category", "category_hi", "is_published", "display_order"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

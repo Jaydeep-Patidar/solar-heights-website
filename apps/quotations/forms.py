@@ -24,10 +24,13 @@ class QuotationTemplateForm(forms.ModelForm):
         fields = [
             "prefix", "include_year", "number_padding", "default_validity_days",
             "default_gst_rate", "default_tax_mode", "signature_image",
-            "authorized_signatory_name", "authorized_signatory_title",
-            "default_scope_of_work", "default_payment_terms",
-            "default_installation_timeline", "default_warranty_terms",
-            "default_terms_and_conditions", "footer_text",
+            "authorized_signatory_name", "authorized_signatory_title", "authorized_signatory_title_hi",
+            "default_scope_of_work", "default_scope_of_work_hi",
+            "default_payment_terms", "default_payment_terms_hi",
+            "default_installation_timeline", "default_installation_timeline_hi",
+            "default_warranty_terms", "default_warranty_terms_hi",
+            "default_terms_and_conditions", "default_terms_and_conditions_hi",
+            "footer_text", "footer_text_hi",
         ]
 
     def __init__(self, *args, **kwargs):

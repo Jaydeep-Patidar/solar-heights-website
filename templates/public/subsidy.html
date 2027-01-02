@@ -4,8 +4,8 @@
 {% block content %}
 <section class="page-banner">
   <div class="container">
-    <h1>{% if is_hi %}{% tr "sub_heading_default" %}{% else %}{{ subsidy.heading }}{% endif %}</h1>
-    <p>{% if is_hi %}{% tr "sub_subtitle_default" %}{% else %}{{ subsidy.subtitle }}{% endif %}</p>
+    <h1>{% if is_hi and subsidy.heading_hi %}{{ subsidy.heading_hi }}{% elif is_hi %}{% tr "sub_heading_default" %}{% else %}{{ subsidy.heading }}{% endif %}</h1>
+    <p>{% if is_hi and subsidy.subtitle_hi %}{{ subsidy.subtitle_hi }}{% elif is_hi %}{% tr "sub_subtitle_default" %}{% else %}{{ subsidy.subtitle }}{% endif %}</p>
   </div>
 </section>
 
@@ -14,14 +14,14 @@
     <div class="alert alert-warning d-flex gap-3 align-items-start mb-4">
       <i class="bi bi-exclamation-triangle-fill fs-5 mt-1"></i>
       <div>
-        <strong>{% tr "sub_notice" %}:</strong> {% if is_hi %}{% tr "sub_disclaimer_hi" %}{% else %}{{ subsidy.disclaimer_text }}{% endif %}
+        <strong>{% tr "sub_notice" %}:</strong> {% if is_hi and subsidy.disclaimer_text_hi %}{{ subsidy.disclaimer_text_hi }}{% elif is_hi %}{% tr "sub_disclaimer_hi" %}{% else %}{{ subsidy.disclaimer_text }}{% endif %}
       </div>
     </div>
 
     <!-- Scheme Status & Slabs Summary -->
     <div class="solar-card p-4 mb-4">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h4 class="mb-0">{% if is_hi %}पीएम सूर्य घर: मुफ्त बिजली योजना{% else %}{{ subsidy.scheme_name }}{% endif %}</h4>
+        <h4 class="mb-0">{% if is_hi and subsidy.scheme_name_hi %}{{ subsidy.scheme_name_hi }}{% elif is_hi %}पीएम सूर्य घर: मुफ्त बिजली योजना{% else %}{{ subsidy.scheme_name }}{% endif %}</h4>
         <span class="badge {{ subsidy.status_badge_class }} fs-6">
           {% if subsidy.is_scheme_verified %}
             {% if is_hi %}
@@ -49,9 +49,10 @@
       </div>
       {% if subsidy.verified_vendor_info %}
       <div class="alert alert-success small mt-3 mb-0">
-        <i class="bi bi-patch-check-fill me-1"></i><strong>Verified PM Surya Ghar Vendor Registration:</strong>
+        <i class="bi bi-patch-check-fill me-1"></i><strong>{% if is_hi %}सत्यापित पीएम सूर्य घर वेंडर पंजीकरण:{% else %}Verified PM Surya Ghar Vendor Registration:{% endif %}</strong>
         {{ subsidy.verified_vendor_info.registration_number }}
-        {% if subsidy.verified_vendor_info.discom_circle %} &bull; {{ subsidy.verified_vendor_info.discom_circle }}{% endif %}
+        {% if is_hi and subsidy.verified_vendor_info.registration_name_hi %} &bull; {{ subsidy.verified_vendor_info.registration_name_hi }}{% elif subsidy.verified_vendor_info.registration_name %} &bull; {{ subsidy.verified_vendor_info.registration_name }}{% endif %}
+        {% if is_hi and subsidy.verified_vendor_info.discom_circle_hi %} &bull; {{ subsidy.verified_vendor_info.discom_circle_hi }}{% elif subsidy.verified_vendor_info.discom_circle %} &bull; {{ subsidy.verified_vendor_info.discom_circle }}{% endif %}
       </div>
       {% endif %}
     </div>
@@ -133,38 +134,35 @@
 
     <div class="solar-card p-4 mb-4">
       <h4>{% tr "sub_overview_heading" %}</h4>
-      <p class="text-muted mb-0">{% if is_hi %}{% tr "sub_overview_default" %}{% else %}{{ subsidy.overview|linebreaksbr }}{% endif %}</p>
+      <p class="text-muted mb-0">{% if is_hi and subsidy.overview_hi %}{{ subsidy.overview_hi|linebreaksbr }}{% elif is_hi %}{% tr "sub_overview_default" %}{% else %}{{ subsidy.overview|linebreaksbr }}{% endif %}</p>
     </div>
 
-    {% if subsidy.is_scheme_verified and subsidy.scheme_details %}
+    {% if subsidy.is_scheme_verified and scheme_details_lines %}
     <div class="solar-card p-4 mb-4">
       <h4>{% tr "sub_verified_details_heading" %}</h4>
-      <p class="text-muted mb-0">{{ subsidy.scheme_details|linebreaksbr }}</p>
+      <div class="text-muted mb-0">
+        {% for line in scheme_details_lines %}<div class="mb-1">{{ line }}</div>{% endfor %}
+      </div>
     </div>
     {% endif %}
 
     <div class="row g-4 mb-4">
-      {% if subsidy.eligibility_criteria %}
+      {% if eligibility_lines %}
       <div class="col-md-6">
         <div class="solar-card p-4">
           <h5>{% tr "sub_eligibility" %}</h5>
-          <ul class="text-muted mb-0">
-            {% if is_hi %}
-              <li>{% tr "sub_elig_1" %}</li>
-              <li>{% tr "sub_elig_2" %}</li>
-            {% else %}
-              {% for item in subsidy.eligibility_criteria|split_lines %}<li>{{ item }}</li>{% endfor %}
-            {% endif %}
+          <ul class="text-muted mb-0 list-unstyled d-grid gap-1">
+            {% for item in eligibility_lines %}<li>{{ item }}</li>{% endfor %}
           </ul>
         </div>
       </div>
       {% endif %}
-      {% if subsidy.required_documents %}
+      {% if required_documents_lines %}
       <div class="col-md-6">
         <div class="solar-card p-4">
           <h5>{% tr "sub_documents" %}</h5>
-          <ul class="text-muted mb-0">
-            {% for item in subsidy.required_documents|split_lines %}<li>{{ item }}</li>{% endfor %}
+          <ul class="text-muted mb-0 list-unstyled d-grid gap-1">
+            {% for item in required_documents_lines %}<li>{{ item }}</li>{% endfor %}
           </ul>
         </div>
       </div>

@@ -78,12 +78,22 @@ class SolarCalculatorSettings(SingletonModel):
         blank=True,
         default="Subsidy eligibility and amounts depend strictly on verified government rules, DISCOM approvals, and residential category criteria. Subsidy is not automatically deducted from savings estimates.",
     )
+    subsidy_note_hi = models.TextField(
+        blank=True,
+        default="",
+        verbose_name="Subsidy Note (Hindi)",
+    )
     subsidy_up_to_2kw_per_kw = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
     subsidy_2_to_3kw_additional = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
     subsidy_max_cap = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
 
     disclaimer_text = models.TextField(
         default="These calculations are estimates only. Actual generation, savings, installation cost, and payback depend on location, roof direction, shading, electricity tariff, equipment, system design, and actual performance."
+    )
+    disclaimer_text_hi = models.TextField(
+        blank=True,
+        default="",
+        verbose_name="Disclaimer Text (Hindi)",
     )
     updated_at = models.DateTimeField(auto_now=True)
 

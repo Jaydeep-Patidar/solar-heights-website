@@ -47,7 +47,8 @@ def build_whatsapp_enquiry_message(lead, business_name: str = "Solar Heights", l
             f"मोबाइल: {lead.phone}",
         ]
         if lead.enquiry_type:
-            lines.append(f"आवश्यकता: {lead.enquiry_type}")
+            from apps.core.translations import translate_wa_requirement
+            lines.append(f"आवश्यकता: {translate_wa_requirement(lead.enquiry_type, 'hi')}")
         lines.append(f"लीड आईडी (Lead ID): {lead.lead_code or f'#{lead.pk}'}")
         lines.extend([
             "",

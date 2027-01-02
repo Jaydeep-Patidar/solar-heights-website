@@ -75,6 +75,9 @@ class PublicQuoteForm(HoneypotMixin, forms.ModelForm):
         self.fields["address"].widget.attrs["placeholder"] = tr("ph_address", code)
         self.fields["message"].widget.attrs["placeholder"] = tr("ph_quote_msg", code)
         if code == "hi":
+            self.fields["monthly_electricity_bill"].widget.attrs["placeholder"] = tr("calc_ph_bill", "hi")
+            self.fields["monthly_consumption_kwh"].widget.attrs["placeholder"] = tr("calc_ph_units", "hi")
+            self.fields["required_capacity_kw"].widget.attrs["placeholder"] = "जैसे 5"
             self.fields["customer_category"].choices = [
                 ("residential", tr("cat_residential", "hi")),
                 ("commercial", tr("cat_commercial", "hi")),
@@ -122,17 +125,21 @@ class WhatsAppEnquiryForm(HoneypotMixin):
     source_page_title = forms.CharField(max_length=200, required=False)
     submission_token = forms.CharField(max_length=64, required=False)
 
+    def __init__(self, *args, lang="en", **kwargs):
+        super().__init__(*args, **kwargs)
+        self._lang = normalize_lang(lang)
+
     def clean_customer_name(self):
         val = (self.cleaned_data.get("customer_name") or "").strip()
         if len(val) < 2:
-            raise forms.ValidationError("Please enter your name.")
+            raise forms.ValidationError(tr("wa_err_name", self._lang))
         return val
 
     def clean_phone(self):
         raw = self.cleaned_data.get("phone") or ""
         normalized = normalize_indian_phone(raw)
         if not normalized:
-            raise forms.ValidationError("Enter a valid 10-digit Indian mobile number.")
+            raise forms.ValidationError(tr("wa_err_phone", self._lang))
         return normalized
 
     def clean_requirement(self):

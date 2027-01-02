@@ -256,11 +256,17 @@ def navigation_delete_view(request, pk):
 def subsidy_settings_view(request):
     instance = SubsidyContent.get_solo()
     tracked_fields = [
-        "scheme_name", "scheme_status", "show_in_calculator", "show_in_quotations",
+        "scheme_name", "scheme_name_hi", "heading", "heading_hi", "scheme_status",
+        "show_in_calculator", "show_in_quotations",
         "slab_1_kw_amount", "slab_2_kw_amount", "slab_3_kw_max_amount", "max_subsidy_cap",
         "eligible_categories", "eligible_system_types",
-        "official_portal_url", "is_scheme_verified", "last_verified_date",
+        "official_portal_label", "official_portal_label_hi", "official_portal_url",
+        "is_scheme_verified", "last_verified_date",
         "vendor_registered_verified", "vendor_registration_number",
+        "vendor_registration_name", "vendor_registration_name_hi",
+        "vendor_discom_circle", "vendor_discom_circle_hi",
+        "subtitle_hi", "overview_hi", "scheme_details_hi",
+        "eligibility_criteria_hi", "required_documents_hi", "disclaimer_text_hi",
     ]
     if request.method == "POST":
         before = {f: str(getattr(instance, f, "")) for f in tracked_fields}
